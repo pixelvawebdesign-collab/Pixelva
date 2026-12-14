@@ -590,7 +590,7 @@ button { font: inherit; }
 }
 .model-angle-gallery {
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:9px;
   width:100%;
 }
@@ -652,7 +652,7 @@ button { font: inherit; }
   object-fit:contain;
 }
 @media (max-width:760px) {
-  .model-angle-gallery { grid-template-columns:repeat(5,125px); overflow-x:auto; padding-bottom:5px; }
+  .model-angle-gallery { grid-template-columns:repeat(4,125px); overflow-x:auto; padding-bottom:5px; }
   .sketchfab-gallery iframe,.sketchfab-gallery .sketchfab-preview-fallback { height:390px; border-radius:15px; }
 }
 @media (prefers-reduced-motion: reduce) {
