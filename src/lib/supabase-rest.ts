@@ -28,10 +28,15 @@ export function supabaseRestUrl(resource: string, query: Record<string, string>)
 export async function supabaseRead<T>(
   resource: string,
   query: Record<string, string>,
+  options: { revalidate?: number } = {},
 ): Promise<T> {
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new SupabaseRestError("Supabase API is not configured", 503);
   }
+
+  const cacheOptions = options.revalidate === 0
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: options.revalidate ?? 60 } };
 
   const response = await fetch(supabaseRestUrl(resource, query), {
     headers: {
@@ -39,7 +44,7 @@ export async function supabaseRead<T>(
       Authorization: `Bearer ${supabaseAnonKey}`,
       Accept: "application/json",
     },
-    next: { revalidate: 60 },
+    ...cacheOptions,
   });
 
   if (!response.ok) {
