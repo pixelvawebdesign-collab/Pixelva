@@ -16,6 +16,8 @@ type Category = { id: string; slug: string; name_fa: string; name_en: string };
 type Product = {
   id: string; slug: string; name_fa: string; name_en: string; model_code: string | null;
   description_fa: string | null; description_en: string | null; specifications: Record<string, unknown>;
+  product_family: string | null; release_year: number | null; source_name: string | null; source_url: string | null;
+  source_locale: string | null; source_checked_at: string | null; verification_status: string;
   brand?: { name_fa: string; name_en: string } | null;
   category?: Category | null;
   variants?: { id: string; sku: string | null; color_fa: string | null; color_en: string | null }[];
@@ -282,6 +284,14 @@ export default function Storefront() {
                 <div className="product-meta"><span>{isFa ? product.brand?.name_fa : product.brand?.name_en}</span><span>{isFa ? product.category?.name_fa : product.category?.name_en}</span></div>
                 <h3>{isFa ? product.name_fa : product.name_en}</h3>
                 <p className="product-description">{isFa ? product.description_fa : product.description_en}</p>
+                <div className="product-verification-line">
+                  <span className={product.verification_status === "official_specs_verified" ? "verification-state verified" : product.verification_status === "official_listing_verified" ? "verification-state listed" : "verification-state pending"}>
+                    {isFa ? (product.verification_status === "official_specs_verified" ? "مشخصات رسمی بررسی‌شده" : product.verification_status === "official_listing_verified" ? "فهرست رسمی؛ مشخصات ناقص" : "نیازمند بررسی") : (product.verification_status === "official_specs_verified" ? "Official specs verified" : product.verification_status === "official_listing_verified" ? "Official listing; specs partial" : "Needs review")}
+                  </span>
+                  {product.source_name && <span>{product.source_name}</span>}
+                  {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "منبع رسمی" : "Official source"} ↗</a>}
+                  {product.source_checked_at && <span>{isFa ? "بررسی:" : "Checked:"} {formatDate(product.source_checked_at, language)}</span>}
+                </div>
                 <div className="product-price-row">{offer ? <strong>{money(Number(offer.price), offer.currency, language)}</strong> : <strong className="muted-price">{t.noPrice}</strong>}<span>{offer ? (offer.availability === "in_stock" ? t.available : offer.availability) : "—"}</span></div>
                 {offer && <div className="price-source-line">{t.source}: {offer.source?.name ?? "—"} · {t.updated}: {formatDate(offer.observed_at, language)}</div>}
                 <div className="product-actions"><button className="add-button" disabled={!offer} onClick={() => addToCart(product)}>{t.add}<span>＋</span></button><button className={selected ? "compare-button selected" : "compare-button"} onClick={() => toggleCompare(product.id)} disabled={!selected && compareIds.length >= 3}>{selected ? t.comparing : t.compare}</button></div>

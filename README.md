@@ -57,4 +57,15 @@ Connect this repository's `main` branch to the Pixelva service. Railway should d
 
 ## Current scope
 
-The demo storefront includes a responsive bilingual catalog, RTL/LTR switching, an interactive Three.js hero scene, search, category filtering, side-by-side comparison, a persistent browser cart, quantity controls, server-validated demo checkout, order confirmation and browser-local order history. The protected `/admin` control room supports product/category management, server-side demo-order history and price-source health visibility. Three clearly labeled fixture products and USD sample prices are seeded only to exercise the UI and order flow; they are not real market prices or purchasable offers. Replace them with verified provider data before presenting market pricing. No real checkout, payment or shipment is implemented.
+The demo storefront includes a responsive bilingual catalog, RTL/LTR switching, an interactive Three.js hero scene, search, category filtering, side-by-side comparison, a persistent browser cart, quantity controls, server-validated demo checkout, order confirmation and browser-local order history. The protected `/admin` control room supports product/category management, server-side demo-order history and price-source health visibility. Stage 3 adds 28 published catalog records across Apple, Samsung, Xiaomi, Google, OnePlus and Nothing, with 56 active variants and a bilingual accessory taxonomy. Product source URLs, source locale, verification status and last-checked timestamps are stored separately from price offers. The three original fixture products are archived and their sample offers are stale; the demo price source is disabled. Catalog products currently have no live market offers, so the storefront does not present sample values as real prices. Six records are listing-only verified and retain explicit partial-verification status. No real checkout, payment or shipment is implemented.
+
+
+## Product catalog data governance
+
+- Product facts are curated from official manufacturer pages and official support/specification pages where available.
+- `official_specs_verified` means the listed specification fields were checked against an official specification source; it does not imply regional availability or a current retail offer.
+- `official_listing_verified` means the official manufacturer listing was found but a complete technical specification sheet was not captured.
+- `pending_manual_review` and `needs_reverification` must not be presented as verified technical data.
+- Product source metadata (`source_name`, `source_url`, `source_locale`, `source_checked_at`) is distinct from pricing sources and price observations.
+- Prices and images are intentionally not fabricated. Product cards without a valid offer remain non-purchasable in the demo.
+- Accessory taxonomy includes cases, screen protection, chargers, cables, power banks, wireless charging, audio, stands, car accessories, hubs, styluses, keyboards, watch bands/chargers, storage, controllers, care and connectivity accessories.

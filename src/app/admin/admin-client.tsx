@@ -7,9 +7,11 @@ type Product = {
   id: string; slug: string; name_fa: string; name_en: string; model_code: string | null;
   description_fa: string | null; description_en: string | null; publication_status: string;
   brand_id: string | null; category_id: string | null; specifications: Record<string, unknown>;
+  product_family: string | null; release_year: number | null; source_name: string | null; source_url: string | null;
+  source_locale: string | null; source_checked_at: string | null; verification_status: string;
   brand?: { name_fa: string; name_en: string } | null; category?: { name_fa: string; name_en: string } | null;
 };
-type Category = { id: string; slug: string; name_fa: string; name_en: string; sort_order: number; is_active: boolean; description_fa?: string | null; description_en?: string | null };
+type Category = { id: string; slug: string; name_fa: string; name_en: string; parent_id: string | null; sort_order: number; is_active: boolean; description_fa?: string | null; description_en?: string | null };
 type Dashboard = {
   products: Product[]; categories: Category[]; brands: { id: string; name_fa: string; name_en: string }[];
   orders: { id: string; order_number: string; status: string; currency: string; subtotal: number; created_at: string; items: { product_name_snapshot: string; quantity: number; unit_price: number }[] }[];
@@ -17,8 +19,8 @@ type Dashboard = {
   offers: { id: string; product_id: string; price: number; currency: string; offer_status: string; observed_at: string; expires_at: string | null; source?: { name: string; market: string; is_active: boolean }; product?: { name_fa: string; name_en: string } }[];
 };
 
-const emptyProduct = { id: "", slug: "", name_fa: "", name_en: "", model_code: "", description_fa: "", description_en: "", brand_id: "", category_id: "", publication_status: "draft", specifications: "{}" };
-const emptyCategory = { id: "", slug: "", name_fa: "", name_en: "", description_fa: "", description_en: "", sort_order: 0, is_active: true };
+const emptyProduct = { id: "", slug: "", name_fa: "", name_en: "", model_code: "", description_fa: "", description_en: "", brand_id: "", category_id: "", publication_status: "draft", specifications: "{}", product_family: "", release_year: "", source_name: "", source_url: "", source_locale: "", verification_status: "pending_manual_review" };
+const emptyCategory = { id: "", slug: "", name_fa: "", name_en: "", parent_id: "", description_fa: "", description_en: "", sort_order: 0, is_active: true };
 
 export default function AdminClient() {
   const [token, setToken] = useState("");
@@ -65,7 +67,7 @@ export default function AdminClient() {
       let specifications: Record<string, unknown>;
       try { specifications = JSON.parse(productForm.specifications || "{}"); } catch { throw new Error("ساختار مشخصات باید JSON معتبر باشد."); }
       if (!specifications || Array.isArray(specifications) || typeof specifications !== "object") throw new Error("مشخصات باید یک شیء JSON باشد.");
-      await callAdmin("save_product", { product: { ...productForm, specifications, brand_id: productForm.brand_id || null, category_id: productForm.category_id || null } });
+      await callAdmin("save_product", { product: { ...productForm, specifications, brand_id: productForm.brand_id || null, category_id: productForm.category_id || null, release_year: productForm.release_year ? Number(productForm.release_year) : null } });
       setProductForm(emptyProduct); setShowProductForm(false); setSuccess("محصول ذخیره شد."); await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "ذخیره محصول ناموفق بود."); }
     finally { setLoading(false); }
@@ -82,7 +84,7 @@ export default function AdminClient() {
   async function saveCategory(event: React.FormEvent) {
     event.preventDefault(); setLoading(true); setError(""); setSuccess("");
     try {
-      await callAdmin("save_category", { category: categoryForm });
+      await callAdmin("save_category", { category: { ...categoryForm, parent_id: categoryForm.parent_id || null } });
       setCategoryForm(emptyCategory); setShowCategoryForm(false); setSuccess("دسته‌بندی ذخیره شد."); await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "ذخیره دسته‌بندی ناموفق بود."); }
     finally { setLoading(false); }
@@ -136,6 +138,12 @@ export default function AdminClient() {
           <label>نام انگلیسی<input required value={productForm.name_en} onChange={(e) => setProductForm({ ...productForm, name_en: e.target.value })} /></label>
           <label>Slug<input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={productForm.slug} onChange={(e) => setProductForm({ ...productForm, slug: e.target.value })} /></label>
           <label>کد مدل<input value={productForm.model_code} onChange={(e) => setProductForm({ ...productForm, model_code: e.target.value })} /></label>
+          <label>خانواده محصول<input value={productForm.product_family} onChange={(e) => setProductForm({ ...productForm, product_family: e.target.value })} /></label>
+          <label>سال معرفی<input type="number" min="2000" max="2100" value={productForm.release_year} onChange={(e) => setProductForm({ ...productForm, release_year: e.target.value })} /></label>
+          <label>نام منبع رسمی<input value={productForm.source_name} onChange={(e) => setProductForm({ ...productForm, source_name: e.target.value })} /></label>
+          <label>لینک منبع رسمی<input type="url" value={productForm.source_url} onChange={(e) => setProductForm({ ...productForm, source_url: e.target.value })} /></label>
+          <label>زبان / منطقه منبع<input placeholder="global / de-DE / en-US" value={productForm.source_locale} onChange={(e) => setProductForm({ ...productForm, source_locale: e.target.value })} /></label>
+          <label>وضعیت راستی‌آزمایی<select value={productForm.verification_status} onChange={(e) => setProductForm({ ...productForm, verification_status: e.target.value })}><option value="official_specs_verified">مشخصات رسمی بررسی‌شده</option><option value="official_listing_verified">فهرست رسمی؛ مشخصات ناقص</option><option value="pending_manual_review">نیازمند بررسی دستی</option><option value="needs_reverification">نیازمند راستی‌آزمایی مجدد</option></select></label>
           <label>برند<select value={productForm.brand_id} onChange={(e) => setProductForm({ ...productForm, brand_id: e.target.value })}><option value="">بدون برند</option>{dashboard.brands.map((b) => <option key={b.id} value={b.id}>{b.name_fa} / {b.name_en}</option>)}</select></label>
           <label>دسته‌بندی<select value={productForm.category_id} onChange={(e) => setProductForm({ ...productForm, category_id: e.target.value })}><option value="">بدون دسته</option>{dashboard.categories.filter((c) => c.is_active).map((c) => <option key={c.id} value={c.id}>{c.name_fa}</option>)}</select></label>
           <label>وضعیت انتشار<select value={productForm.publication_status} onChange={(e) => setProductForm({ ...productForm, publication_status: e.target.value })}><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option><option value="archived">بایگانی</option></select></label>
@@ -144,8 +152,8 @@ export default function AdminClient() {
           <label className="wide-field">مشخصات فنی (JSON)<textarea rows={5} value={productForm.specifications} onChange={(e) => setProductForm({ ...productForm, specifications: e.target.value })} /></label>
           <div className="wide-field admin-form-actions"><button className="checkout-button" disabled={loading}>ذخیره محصول</button><button type="button" className="secondary-button" onClick={() => setShowProductForm(false)}>انصراف</button></div>
         </form>}
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>محصول</th><th>دسته</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
-          {products.map((p) => <tr key={p.id}><td><b>{p.name_fa}</b><small>{p.name_en} · {p.slug}</small></td><td>{p.category?.name_fa ?? "—"}</td><td><span className={p.publication_status === "published" ? "status-live" : "status-muted"}>{p.publication_status}</span></td><td><button className="table-action" onClick={() => { setProductForm({ ...emptyProduct, ...p, brand_id: p.brand_id ?? "", category_id: p.category_id ?? "", model_code: p.model_code ?? "", description_fa: p.description_fa ?? "", description_en: p.description_en ?? "", specifications: JSON.stringify(p.specifications ?? {}, null, 2) }); setShowProductForm(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button>{p.publication_status !== "archived" && <button className="table-action danger" onClick={() => archiveProduct(p.id)}>بایگانی</button>}</td></tr>)}
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>محصول</th><th>دسته</th><th>تأیید داده</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+          {products.map((p) => <tr key={p.id}><td><b>{p.name_fa}</b><small>{p.name_en} · {p.slug}</small></td><td>{p.category?.name_fa ?? "—"}</td><td>{p.verification_status === "official_specs_verified" ? "مشخصات رسمی" : p.verification_status === "official_listing_verified" ? "فهرست رسمی" : "نیازمند بررسی"}{p.source_url && <small><a href={p.source_url} target="_blank" rel="noreferrer">منبع ↗</a></small>}</td><td><span className={p.publication_status === "published" ? "status-live" : "status-muted"}>{p.publication_status}</span></td><td><button className="table-action" onClick={() => { setProductForm({ ...emptyProduct, ...p, brand_id: p.brand_id ?? "", category_id: p.category_id ?? "", model_code: p.model_code ?? "", description_fa: p.description_fa ?? "", description_en: p.description_en ?? "", specifications: JSON.stringify(p.specifications ?? {}, null, 2) }); setShowProductForm(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button>{p.publication_status !== "archived" && <button className="table-action danger" onClick={() => archiveProduct(p.id)}>بایگانی</button>}</td></tr>)}
         </tbody></table></div>
       </section>}
 
@@ -155,12 +163,13 @@ export default function AdminClient() {
           <label>نام فارسی<input required value={categoryForm.name_fa} onChange={(e) => setCategoryForm({ ...categoryForm, name_fa: e.target.value })} /></label>
           <label>نام انگلیسی<input required value={categoryForm.name_en} onChange={(e) => setCategoryForm({ ...categoryForm, name_en: e.target.value })} /></label>
           <label>Slug<input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={categoryForm.slug} onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })} /></label>
+          <label>دسته والد<select value={categoryForm.parent_id} onChange={(e) => setCategoryForm({ ...categoryForm, parent_id: e.target.value })}><option value="">بدون والد / دسته اصلی</option>{dashboard.categories.filter((c) => !c.parent_id && c.is_active && c.id !== categoryForm.id).map((c) => <option key={c.id} value={c.id}>{c.name_fa}</option>)}</select></label>
           <label>ترتیب نمایش<input type="number" value={categoryForm.sort_order} onChange={(e) => setCategoryForm({ ...categoryForm, sort_order: Number(e.target.value) })} /></label>
           <label>توضیحات فارسی<input value={categoryForm.description_fa} onChange={(e) => setCategoryForm({ ...categoryForm, description_fa: e.target.value })} /></label>
           <label>توضیحات انگلیسی<input value={categoryForm.description_en} onChange={(e) => setCategoryForm({ ...categoryForm, description_en: e.target.value })} /></label>
           <div className="wide-field admin-form-actions"><button className="checkout-button" disabled={loading}>ذخیره دسته‌بندی</button><button type="button" className="secondary-button" onClick={() => setShowCategoryForm(false)}>انصراف</button></div>
         </form>}
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>دسته</th><th>Slug</th><th>ترتیب</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{dashboard.categories.map((c) => <tr key={c.id}><td>{c.name_fa}<small>{c.name_en}</small></td><td>{c.slug}</td><td>{c.sort_order}</td><td>{c.is_active ? "فعال" : "غیرفعال"}</td><td><button className="table-action" onClick={() => { setCategoryForm({ ...emptyCategory, ...c, description_fa: c.description_fa ?? "", description_en: c.description_en ?? "" }); setShowCategoryForm(true); }}>ویرایش</button>{c.is_active && <button className="table-action danger" onClick={() => archiveCategory(c.id)}>غیرفعال‌سازی</button>}</td></tr>)}</tbody></table></div>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>دسته</th><th>Slug</th><th>ترتیب</th><th>والد</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{dashboard.categories.map((c) => <tr key={c.id}><td>{c.name_fa}<small>{c.name_en}</small></td><td>{c.slug}</td><td>{c.sort_order}</td><td>{c.parent_id ? (dashboard.categories.find((parent) => parent.id === c.parent_id)?.name_fa ?? "—") : "دسته اصلی"}</td><td>{c.is_active ? "فعال" : "غیرفعال"}</td><td><button className="table-action" onClick={() => { setCategoryForm({ ...emptyCategory, ...c, description_fa: c.description_fa ?? "", description_en: c.description_en ?? "" }); setShowCategoryForm(true); }}>ویرایش</button>{c.is_active && <button className="table-action danger" onClick={() => archiveCategory(c.id)}>غیرفعال‌سازی</button>}</td></tr>)}</tbody></table></div>
       </section>}
 
       {tab === "orders" && <section className="admin-panel"><div className="admin-panel-head"><div><h2>سفارش‌های آزمایشی</h2><p>هیچ‌کدام از این سفارش‌ها پرداخت یا ارسال واقعی ندارند.</p></div></div>
