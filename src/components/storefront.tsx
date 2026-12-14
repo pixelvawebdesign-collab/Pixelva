@@ -3,11 +3,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import type { DeviceKind } from "@/components/product-model-viewer";
-const ProductModelViewer = dynamic(() => import("@/components/product-model-viewer"), { ssr: false, loading: () => <div className="scene-loading" /> });
+import { motion, useScroll, useTransform } from "framer-motion";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -15,6 +13,20 @@ const HeroScene = dynamic(() => import("@/components/hero-scene"), {
 });
 
 type Category = { id: string; slug: string; name_fa: string; name_en: string };
+
+function ProductDepthArtwork({ src, alt, index }: { src: string; alt: string; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 0.48, 1], [46, -22, -58]);
+  const z = useTransform(scrollYProgress, [0, 0.48, 1], [-70, 95, -65]);
+  const scale = useTransform(scrollYProgress, [0, 0.48, 1], [0.82, 1.1, 0.84]);
+  const rotateX = useTransform(scrollYProgress, [0, 0.48, 1], [13, -2, 10]);
+  const rotateY = useTransform(scrollYProgress, [0, 0.48, 1], [index % 2 ? 10 : -10, 0, index % 2 ? -8 : 8]);
+  return <motion.div ref={ref} className="product-depth-art" style={{ y, z, scale, rotateX, rotateY, transformPerspective: 1100 }}>
+    <Image className="product-artwork" src={src} alt={alt} width={1024} height={576} unoptimized />
+  </motion.div>;
+}
+
 type Product = {
   id: string; slug: string; name_fa: string; name_en: string; model_code: string | null;
   description_fa: string | null; description_en: string | null; specifications: Record<string, unknown>;
@@ -23,7 +35,7 @@ type Product = {
   brand?: { name_fa: string; name_en: string } | null;
   category?: Category | null;
   variants?: { id: string; sku: string | null; color_fa: string | null; color_en: string | null }[];
-  media?: { media_type: string; media_url: string; alt_fa: string | null; alt_en: string | null; license_status: string }[];
+  media?: { media_type: string; media_url: string; alt_fa: string | null; alt_en: string | null; license_status: string; attribution?: string | null; source_name?: string | null; source_url?: string | null; license_url?: string | null }[];
 };
 type Offer = {
   id: string; product_id: string; variant_id: string | null; price: string | number; currency: string;
@@ -104,14 +116,6 @@ export default function Storefront() {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [activeModel, setActiveModel] = useState<Product | null>(null);
-
-  useEffect(() => {
-    if (!activeModel) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setActiveModel(null); };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [activeModel]);
   const t = labels[language];
   const isFa = language === "fa";
 
@@ -167,22 +171,15 @@ export default function Storefront() {
     });
   }, [products, search, categoryId]);
 
+  const groupedProducts = useMemo(() => categories
+    .map((category) => ({ category, products: filtered.filter((product) => product.category?.id === category.id) }))
+    .filter((group) => group.products.length > 0),
+  [categories, filtered]);
+
   const cartCurrency = cart[0]?.currency ?? "";
   const mixedCurrencies = cart.some((item) => item.currency !== cartCurrency);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const compareProducts = products.filter((product) => compareIds.includes(product.id));
-
-  function getModelKind(product: Product): DeviceKind {
-    const slug = product.category?.slug ?? "";
-    if (slug === "smartphones") return "smartphone";
-    if (slug === "tablets") return "tablet";
-    if (slug === "wearables") return "watch";
-    if (slug === "audio-headphones" || slug === "speakers") return "audio";
-    if (slug === "chargers-adapters" || slug === "wireless-chargers") return "charger";
-    if (slug === "tablet-keyboards" || slug === "keyboards") return "keyboard";
-    if (slug === "tablet-stylus" || slug === "stylus-pens") return "stylus";
-    return "accessory";
-  }
 
   function getOffer(productId: string) {
     return activeOffers.filter((offer) => offer.product_id === productId)
@@ -291,36 +288,55 @@ export default function Storefront() {
         </div>
         {notice && <div className="store-notice" role="status">{notice}<button onClick={() => setNotice("")}>×</button></div>}
         {loading ? <div className="empty-state">{t.loading}</div> : loadError ? <div className="empty-state">{loadError}</div> : filtered.length === 0 ? <div className="empty-state">{products.length ? t.searchEmpty : t.empty}<Link href="/admin">{isFa ? "افزودن محصول در پنل مدیریت" : "Add products in admin"}</Link></div> : (
-          <div className="product-grid">
-            {filtered.map((product, index) => {
-              const offer = getOffer(product.id);
-              const media = product.media?.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status));
-              const isDemo = offer?.source?.market === "DEMO";
-              const selected = compareIds.includes(product.id);
-              return <motion.article className="product-card" key={product.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index * .04, .2) }}>
-                <div className="product-visual">
-                  {media ? <Image className="product-artwork" src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={520} height={420} unoptimized /> : <div className={`device-placeholder device-${product.category?.slug ?? "default"}`}><div className="device-glass" /><span>PIXELVA</span></div>}
-                  <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="artwork-caption">{isFa ? "تصویرسازی اختصاصی Pixelva" : "Original Pixelva artwork"}</span>
-                  <button className="model-preview-button" onClick={() => setActiveModel(product)} aria-label={isFa ? "نمایش مدل سه‌بعدی" : "View 3D model"}><span>◇</span>{isFa ? "نمایش سه‌بعدی" : "View in 3D"}</button>
-                  {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
+          <div className="category-shelves">
+            {groupedProducts.map((group, groupIndex) => (
+              <section className="category-shelf" key={group.category.id}>
+                <div className="category-shelf-heading">
+                  <div><span className="category-shelf-index">0{groupIndex + 1} / CATEGORY</span><h3>{isFa ? group.category.name_fa : group.category.name_en}</h3></div>
+                  <span>{group.products.length.toLocaleString(isFa ? "fa-IR" : "en-US")} {isFa ? "محصول" : "products"}</span>
                 </div>
-                <div className="product-meta"><span>{isFa ? product.brand?.name_fa : product.brand?.name_en}</span><span>{isFa ? product.category?.name_fa : product.category?.name_en}</span></div>
-                <h3>{isFa ? product.name_fa : product.name_en}</h3>
-                <p className="product-description">{isFa ? product.description_fa : product.description_en}</p>
-                <div className="product-verification-line">
-                  <span className={product.verification_status === "official_specs_verified" ? "verification-state verified" : product.verification_status === "official_listing_verified" ? "verification-state listed" : "verification-state pending"}>
-                    {isFa ? (product.verification_status === "official_specs_verified" ? "مشخصات رسمی بررسی‌شده" : product.verification_status === "official_listing_verified" ? "فهرست رسمی؛ مشخصات ناقص" : "نیازمند بررسی") : (product.verification_status === "official_specs_verified" ? "Official specs verified" : product.verification_status === "official_listing_verified" ? "Official listing; specs partial" : "Needs review")}
-                  </span>
-                  {product.source_name && <span>{product.source_name}</span>}
-                  {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "منبع رسمی" : "Official source"} ↗</a>}
-                  {product.source_checked_at && <span>{isFa ? "بررسی:" : "Checked:"} {formatDate(product.source_checked_at, language)}</span>}
+                <div className="product-grid">
+                  {group.products.map((product, index) => {
+                    const offer = getOffer(product.id);
+                    const media = product.media?.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status));
+                    const model = product.media?.find((item) => item.media_type === "model_3d" && ["approved", "attribution_required"].includes(item.license_status));
+                    const isDemo = offer?.source?.market === "DEMO";
+                    const selected = compareIds.includes(product.id);
+                    const exactModel = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
+                    return <motion.article className="product-card" key={product.id}
+                      initial={{ opacity: 0, y: 30, rotateX: 4 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                      whileHover={{ y: -8, rotateX: 1.5 }} viewport={{ once: true, amount: 0.14 }}
+                      transition={{ duration: 0.55, delay: Math.min(index * .035, .18) }}
+                      style={{ transformStyle: "preserve-3d", perspective: 1200 }}>
+                      <Link className="product-card-main-link" href={"/products/" + encodeURIComponent(product.slug)}>
+                        <div className="product-visual">
+                          {media ? <ProductDepthArtwork src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} index={index} /> : <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>}
+                          <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
+                          <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
+                          <span className="product-open-link">{isFa ? "مشاهده جزئیات" : "Explore product"} <b>↗</b></span>
+                          {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
+                        </div>
+                        <div className="product-meta"><span>{isFa ? product.brand?.name_fa : product.brand?.name_en}</span><span>{isFa ? product.category?.name_fa : product.category?.name_en}</span></div>
+                        <h3>{isFa ? product.name_fa : product.name_en}</h3>
+                        <p className="product-description">{isFa ? product.description_fa : product.description_en}</p>
+                      </Link>
+                      <div className="product-verification-line">
+                        <span className={product.verification_status === "official_specs_verified" ? "verification-state verified" : product.verification_status === "official_listing_verified" ? "verification-state listed" : "verification-state pending"}>
+                          {isFa ? (product.verification_status === "official_specs_verified" ? "مشخصات رسمی بررسی‌شده" : product.verification_status === "official_listing_verified" ? "فهرست رسمی؛ مشخصات ناقص" : "نیازمند بررسی") : (product.verification_status === "official_specs_verified" ? "Official specs verified" : product.verification_status === "official_listing_verified" ? "Official listing; specs partial" : "Needs review")}
+                        </span>
+                        {model?.source_name && <span>{model.source_name}</span>}
+                        {model?.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "اعتبار مدل سه‌بعدی" : "3D model credit"} ↗</a>}
+                        {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "منبع رسمی مشخصات" : "Official specs source"} ↗</a>}
+                        {product.source_checked_at && <span>{isFa ? "بررسی:" : "Checked:"} {formatDate(product.source_checked_at, language)}</span>}
+                      </div>
+                      <div className="product-price-row">{offer ? <strong>{money(Number(offer.price), offer.currency, language)}</strong> : <strong className="muted-price">{t.noPrice}</strong>}<span>{offer ? (offer.availability === "in_stock" ? t.available : offer.availability) : "—"}</span></div>
+                      {offer && <div className="price-source-line">{t.source}: {offer.source?.name ?? "—"} · {t.updated}: {formatDate(offer.observed_at, language)}</div>}
+                      <div className="product-actions"><button className="add-button" disabled={!offer} onClick={() => addToCart(product)}>{t.add}<span>＋</span></button><button className={selected ? "compare-button selected" : "compare-button"} onClick={() => toggleCompare(product.id)} disabled={!selected && compareIds.length >= 3}>{selected ? t.comparing : t.compare}</button></div>
+                    </motion.article>;
+                  })}
                 </div>
-                <div className="product-price-row">{offer ? <strong>{money(Number(offer.price), offer.currency, language)}</strong> : <strong className="muted-price">{t.noPrice}</strong>}<span>{offer ? (offer.availability === "in_stock" ? t.available : offer.availability) : "—"}</span></div>
-                {offer && <div className="price-source-line">{t.source}: {offer.source?.name ?? "—"} · {t.updated}: {formatDate(offer.observed_at, language)}</div>}
-                <div className="product-actions"><button className="add-button" disabled={!offer} onClick={() => addToCart(product)}>{t.add}<span>＋</span></button><button className={selected ? "compare-button selected" : "compare-button"} onClick={() => toggleCompare(product.id)} disabled={!selected && compareIds.length >= 3}>{selected ? t.comparing : t.compare}</button></div>
-              </motion.article>;
-            })}
+              </section>
+            ))}
           </div>
         )}
       </section>
@@ -337,14 +353,6 @@ export default function Storefront() {
       </section>}
 
       <footer className="store-footer"><span>© PIXELVA 3D STORE</span><span>{t.demoNotice}</span><Link href="/admin">{t.admin} ↗</Link></footer>
-
-      {activeModel && <div className="model-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveModel(null); }}>
-        <section className="model-modal" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
-          <div className="model-modal-header"><div><span className="eyebrow">{isFa ? "تجربه سه‌بعدی تعاملی" : "Interactive 3D experience"}</span><h2 id="model-modal-title">{isFa ? activeModel.name_fa : activeModel.name_en}</h2></div><button className="close-button" onClick={() => setActiveModel(null)} aria-label={t.close}>×</button></div>
-          <ProductModelViewer kind={getModelKind(activeModel)} />
-          <div className="model-modal-footer"><span>{isFa ? "برای چرخاندن مدل، آن را لمس و حرکت بده." : "Drag to rotate the model."}</span><span>{isFa ? "مدل مفهومی دسته‌بندی؛ نه اسکن دقیق سازنده" : "Stylized category model, not a manufacturer scan"}</span></div>
-        </section>
-      </div>}
 
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="cart-drawer" aria-label={t.cart}>
