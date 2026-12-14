@@ -7,7 +7,7 @@ A bilingual (Persian/English), immersive 3D technology storefront demo.
 - Next.js 15 + React 19 + TypeScript
 - Three.js, React Three Fiber and Drei for 3D scenes
 - Framer Motion for interface transitions
-- Supabase Postgres with Row Level Security (RLS)
+- Supabase Postgres with Row Level Security (RLS) and Edge Functions
 - Railway deployment
 
 ## Requirements
@@ -31,15 +31,15 @@ Open http://localhost:3000.
 
 - `GET /api/catalog` — published products with public brand, category, approved media and active variants.
 - `GET /api/prices` — active/stale price offers with source and observed/expiry timestamps. Expired offers are filtered out.
-- `POST /rest/v1/rpc/create_demo_order` — Supabase RPC for a no-login demo order. Send `p_items` (array of `product_id`, optional `variant_id`, and `quantity`) and `p_currency`. Prices are re-read from current active offers on the server; client-supplied prices are ignored. The function limits requests to five per IP per 15 minutes.
+- `POST /functions/v1/demo-orders` — creates a no-login demo order. Send `{ "items": [{ "product_id": "UUID", "variant_id": null, "quantity": 1 }], "currency": "USD" }` with the Supabase publishable key in the `apikey` header. The Edge Function uses a server-only secret to call an internal database RPC. Prices are re-read from current active offers; client-supplied prices are ignored. Requests are limited to five per IP per 15 minutes.
 
-Demo orders contain no customer personal information and do not initiate payment, shipment, or a real purchase. Order tables and raw price snapshots are not readable through the public Data API.
+Demo orders contain no customer personal information and do not initiate payment, shipment, or a real purchase. Order tables, rate-limit data and raw price snapshots are not readable through the public Data API.
 
 ## Database migrations
 
 SQL migrations are stored in `supabase/migrations`. The catalog schema contains brands, categories, products, variants, approved media, price sources, offers, price snapshots, exchange rates and demo-order tables. RLS is enabled on all public tables.
 
-Public roles are read-only for safe catalog and price data. Demo-order creation is limited to the validated RPC; raw snapshots and order records remain private. The Supabase `service_role` / secret key must never be exposed to the browser.
+Public roles are read-only for safe catalog and price data. The internal order-writing RPC is executable only by `service_role` and is called by the Edge Function. The Supabase secret/service-role key must never be exposed to the browser.
 
 ## Production build
 
@@ -55,4 +55,4 @@ Connect this repository's `main` branch to the Pixelva service. Railway should d
 
 ## Current scope
 
-The foundation includes a responsive bilingual landing page, RTL/LTR switching, an interactive Three.js hero scene, server-side catalog/price read endpoints and a validated demo-order database RPC. Product records, live provider integrations and the full storefront UI are the next build stage. No real checkout or payment is implemented.
+The foundation includes a responsive bilingual landing page, RTL/LTR switching, an interactive Three.js hero scene, server-side catalog/price read endpoints, a validated demo-order Edge Function and generated database types. Product records, live provider integrations and the full storefront UI are the next build stage. No real checkout or payment is implemented.
