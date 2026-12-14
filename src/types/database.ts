@@ -569,8 +569,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_demo_order_rate_limit: {
+        Args: { p_client_ip: string }
+        Returns: boolean
+      }
       create_demo_order: {
-        Args: { p_client_ip: string; p_currency: string; p_items: Json }
+        Args: { p_currency: string; p_items: Json }
         Returns: Json
       }
     }
