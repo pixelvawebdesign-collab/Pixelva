@@ -1073,3 +1073,12 @@ button { font: inherit; }
   mix-blend-mode: normal;
   filter: drop-shadow(0 30px 28px rgba(0,0,0,.32));
 }
+
+
+/* Keep the levitating product itself compact; preserve the fixed frame and the same scroll lift. */
+.product-visual .product-artwork {
+  width: 50% !important;
+  height: 50% !important;
+  max-width: 50%;
+  max-height: 50%;
+}
