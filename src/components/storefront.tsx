@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { removeNearWhiteBackground } from "@/lib/product-cutout";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -92,17 +93,24 @@ const MotionImage = motion.create(Image);
 
 function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: { src: string; alt: string; priority?: boolean; retailerPhoto?: boolean }) {
   const targetRef = useRef<HTMLDivElement>(null);
+  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
   // Keep the frame still. Coolblue transparent PNG/AVIF assets let only the device silhouette move.
   const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -70, 0, 8]);
   const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.14, 1.58, 1.14, 1.02]);
-  const transparentRetailerPhoto = retailerPhoto && src.includes("/transparent/");
+  const transparentRetailerPhoto = Boolean(cutoutSrc) || (retailerPhoto && src.includes("/transparent/"));
 
   return (
     <div ref={targetRef} className="product-artwork-track">
       <MotionImage
-        src={src}
+        src={cutoutSrc ?? src}
         alt={alt}
+        crossOrigin="anonymous"
+        onLoad={(event) => {
+          if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
+          const cutout = removeNearWhiteBackground(event.currentTarget);
+          if (cutout) setCutoutSrc(cutout);
+        }}
         width={1200}
         height={900}
         unoptimized
@@ -111,7 +119,7 @@ function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: {
         style={{
           y,
           scale,
-          ...(retailerPhoto ? {} : {
+          ...(retailerPhoto || cutoutSrc ? {} : {
             maskImage: `url("${src}")`,
             WebkitMaskImage: `url("${src}")`,
             maskMode: "luminance",
@@ -305,6 +313,13 @@ export default function Storefront() {
       </section>
 
       <section id="catalog" className="catalog-section">
+        <div className="catalog-tech-atmosphere" aria-hidden="true">
+          <span className="tech-object tech-object-chip"><i /><b>CPU</b></span>
+          <span className="tech-object tech-object-lens" />
+          <span className="tech-object tech-object-wave">⌁</span>
+          <span className="tech-object tech-object-label">AI · 5G · XR</span>
+          <span className="tech-object tech-object-ring" />
+        </div>
         <div className="section-heading">
           <div><div className="eyebrow"><span className="eyebrow-dot" />{t.products}</div><h2>{isFa ? "کاتالوگ هوشمند محصولات" : "Explore the collection"}</h2><p>{isFa ? "جست‌وجو کن، جزئیات را ببین و محصولات را کنار هم مقایسه کن." : "Search, inspect and compare products side by side."}</p></div>
           <div className="catalog-count">{filtered.length.toLocaleString(isFa ? "fa-IR" : "en-US")} {t.count}</div>
@@ -328,7 +343,7 @@ export default function Storefront() {
                     const media = product.media
                       ?.filter((item) => item.media_type === "image" && (
                         ["approved", "attribution_required"].includes(item.license_status) ||
-                        (item.license_status === "pending" && item.source_name?.startsWith("Retailer gallery:") && Boolean(item.source_url))
+                        (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
                       ))
                       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
                     const isDemo = offer?.source?.market === "DEMO";
@@ -337,13 +352,13 @@ export default function Storefront() {
                       initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
                       viewport={{ once: true, amount: 0.12 }}
                       transition={{ duration: 0.42, delay: Math.min(index * .025, .14) }}>
-                      <div className={media?.source_name?.startsWith("Retailer gallery:") ? "product-visual product-visual-retailer" : "product-visual"}>
+                      <div className={/^(Retailer|Manufacturer) gallery:/.test(media?.source_name ?? "") ? "product-visual product-visual-retailer" : "product-visual"}>
                         {media ? (
                           <ProductArtwork
                             src={media.media_url}
                             alt={isFa ? product.name_fa : product.name_en}
                             priority={groupIndex === 0 && index < 2}
-                            retailerPhoto={Boolean(media.source_name?.startsWith("Retailer gallery:"))}
+                            retailerPhoto={/^(Retailer|Manufacturer) gallery:/.test(media.source_name ?? "")}
                           />
                         ) : (
                           <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>
