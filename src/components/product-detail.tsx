@@ -89,7 +89,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
   const category = isFa ? product.category?.name_fa : product.category?.name_en;
   const description = isFa ? product.description_fa : product.description_en;
-  const matchExact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
+  const matchExact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
 
   return (
     <main className={isFa ? "product-detail-page" : "product-detail-page ltr"} dir={isFa ? "rtl" : "ltr"}>
@@ -152,7 +152,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "مشاهده منبع مشخصات" : "Open specification source"} ↗</a>}
           {product.source_checked_at && <small>{isFa ? "آخرین بررسی منبع:" : "Source last checked:"} {new Date(product.source_checked_at).toLocaleString(isFa ? "fa-IR" : "en-GB")}</small>}
         </div>
-        <p className="detail-model-caveat">{matchExact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
+        <p className="detail-model-caveat">{product.slug === "apple-iphone-18" ? (isFa ? "این یک طرح مفهومی پیش از عرضه است؛ مدل استاندارد iPhone 18 تا تاریخ ۱۴ دسامبر ۲۰۲۶ هنوز رسماً معرفی نشده و نسخه نهایی می‌تواند متفاوت باشد." : "This is a pre-release concept. The standard iPhone 18 had not been officially announced as of December 14, 2026; final hardware may differ.") : matchExact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
       </section>
       <footer className="detail-footer"><span>© PIXELVA 3D STORE</span><span>{isFa ? "پروژه نمایشی؛ بدون خرید و پرداخت واقعی" : "Demo project; no real purchases or payments"}</span><Link href="/#catalog">{isFa ? "محصولات بیشتر" : "More products"} ↗</Link></footer>
     </main>
