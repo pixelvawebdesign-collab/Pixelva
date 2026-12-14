@@ -274,3 +274,32 @@ button { font: inherit; }
   .admin-stats div { padding:12px; }
   .token-reveal { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Catalog source provenance and product-data verification */
+.product-verification-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  color: var(--muted, #8b8b98);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.product-verification-line a {
+  color: var(--accent, #8d7cff);
+  text-decoration: none;
+}
+.product-verification-line a:hover { text-decoration: underline; }
+.verification-state {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-weight: 650;
+}
+.verification-state.verified { color: #299b76; }
+.verification-state.listed { color: #b58b3e; }
+.verification-state.pending { color: #c46c6c; }
