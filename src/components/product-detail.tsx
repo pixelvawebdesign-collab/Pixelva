@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { removeNearWhiteBackground } from "@/lib/product-cutout";
+import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
 import { motion } from "framer-motion";
 import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
@@ -108,7 +108,7 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
       >
         <motion.div key={activeImage.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
           <Image
-            src={cutoutSrc ?? activeImage.media_url}
+            src={cutoutSrc ?? getProductImageProxyUrl(activeImage.media_url)}
             alt={label}
             crossOrigin="anonymous"
             onLoad={(event) => {
@@ -187,7 +187,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         ) : image ? (
           <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
             <Image
-              src={heroCutoutSrc ?? image.media_url}
+              src={heroCutoutSrc ?? getProductImageProxyUrl(image.media_url)}
               alt={title}
               width={1024}
               height={576}
