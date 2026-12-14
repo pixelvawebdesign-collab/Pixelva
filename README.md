@@ -71,13 +71,18 @@ The demo storefront includes a responsive bilingual catalog, RTL/LTR switching, 
 - Accessory taxonomy includes cases, screen protection, chargers, cables, power banks, wireless charging, audio, stands, car accessories, hubs, styluses, keyboards, watch bands/chargers, storage, controllers, care and connectivity accessories.
 
 
-## Stage 4/5 — Licensed 3D media and immersive product pages
+## Stage 4/5 — Licensed 3D media, model-specific iPhone assets, and multi-angle pages
 
 - The former eight generic Pixelva SVG category illustrations have been removed from the live catalog and deleted from the repository.
-- All 29 published products now have a product-specific media record for a model preview image and an interactive 3D embed. The preview renders and model pages are sourced from community-created Sketchfab assets selected under CC BY 4.0, with the artist attribution and license URL stored in `product_media`.
-- Three exact-name model matches are currently available: iPhone 18 Pro Max, Samsung Galaxy S26 Ultra and Nothing Phone 4a Pro. Other products use clearly labeled prior-generation, same-family or category-reference models; these are not represented as exact SKU models.
-- Product cards are grouped under their actual database category. The product image and information link to `/products/[slug]`, which displays the product description, technical specification object, model code, variants, official specification source, verification date and model attribution.
-- The product detail page embeds the 3D model viewer and applies scroll-linked perspective, depth, scale and vertical motion. On the catalog, model preview cards use scroll-linked depth and hover motion; the hero uses a floating composition of credited model renders.
-- Sketchfab's public viewer is embedded remotely. The CC BY assets are marked downloadable by their creators, but the platform's archive download flow requires a signed-in Sketchfab account. The GLB archives have not been fetched into the Pixelva repository; no authentication or download restriction was bypassed.
-- Official manufacturer photography is not copied from product pages. The model previews are independent artist-created 3D renders, not official product photos, CAD files or manufacturer scans.
-- The catalog remains a demo. There are currently no live market-price offers, real checkout, payment or shipment.
+- The published catalog now contains 30 products across eight categories. All 30 have an interactive Sketchfab 3D model record. 29 have a separate preview image; the iPhone 18 Pro uses the hosted Free Standard viewer only, with no standalone thumbnail copy.
+- The iPhone 18, iPhone 18 Pro and iPhone 18 Pro Max pages now use three distinct Sketchfab model UIDs and distinct artist-created geometry:
+  - iPhone 18 — Ranguel, CC BY 4.0, pre-release concept only.
+  - iPhone 18 Pro — UnknownOrigin, Sketchfab Free Standard; embedded in the hosted viewer only.
+  - iPhone 18 Pro Max — Ranguel, CC BY 4.0.
+- The standard iPhone 18 had not yet been officially announced/released by the project verification date (2026-12-14); it is clearly labelled as a concept preview, not a final retail SKU. The Pro and Pro Max community models are exact-name independent models, not official Apple CAD or scans.
+- Product cards now keep the 3D viewport/frame fixed. Scroll position changes only the camera distance inside the embedded model viewer, so the model itself moves closer or farther while the surrounding card and backdrop stay still.
+- Product detail pages use the Sketchfab Viewer API to generate five view previews (initial/front, right, back, left, three-quarter) at runtime, plus controls to move the hosted 3D camera to each view and freely rotate the object. Angle images are transient in-page previews; they are not stored as independent files or exposed as downloads.
+- Product model embeds, exact source page, creator attribution, and license URL are stored in `product_media`. CC BY items show their creator credit; the iPhone 18 Pro is embedded under its Free Standard license and is not redistributed as a thumbnail or GLB file.
+- Sketchfab's Download API requires end-user authentication. No login, OAuth or model download has been bypassed, and no GLB archives are bundled in GitHub or Supabase Storage.
+- Product cards remain under their canonical database categories. Their details pages display the real catalog record, technical specifications, variants, official-specification source, verification status, and 3D model attribution.
+- This remains a demo. It has no live market price offers, real checkout, payment, or shipment.
