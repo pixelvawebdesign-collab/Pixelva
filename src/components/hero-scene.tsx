@@ -33,9 +33,9 @@ function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; i
   const reducedMotion = useReducedMotion();
   const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({ target: cardRef, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [18, -34, 18]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [1, 1, 1] : [0.86, 1.18, 0.86]);
-  const z = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [0, 72, 0]);
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [21.6, -40.8, 21.6]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [1, 1, 1] : [1.032, 1.416, 1.032]);
+  const z = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [0, 86.4, 0]);
   const image = product.media?.filter((item) => item.media_type === "image" && (
     item.license_status === "approved" ||
     (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
