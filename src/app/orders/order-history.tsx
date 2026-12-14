@@ -26,7 +26,7 @@ export default function OrderHistory() {
         {orders.map((order) => <Link className="history-card" href={`/orders/${encodeURIComponent(order.order_number)}`} key={order.id}>
           <div><span className="history-kicker">DEMO ORDER</span><h3>{order.order_number}</h3><span>{new Date(order.created_at).toLocaleString("fa-IR")}</span></div>
           <div className="history-meta"><strong>{Number(order.subtotal).toLocaleString("fa-IR")} {order.currency}</strong><span>{order.item_count} قلم · {order.status}</span></div>
-        </a>)}
+        </Link>)}
       </div>}
     </section>
   </main>;
