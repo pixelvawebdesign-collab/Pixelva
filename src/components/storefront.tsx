@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import ProductModelViewer, { type DeviceKind } from "@/components/product-model-viewer";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -102,6 +103,7 @@ export default function Storefront() {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [activeModel, setActiveModel] = useState<Product | null>(null);
   const t = labels[language];
   const isFa = language === "fa";
 
@@ -161,6 +163,18 @@ export default function Storefront() {
   const mixedCurrencies = cart.some((item) => item.currency !== cartCurrency);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const compareProducts = products.filter((product) => compareIds.includes(product.id));
+
+  function getModelKind(product: Product): DeviceKind {
+    const slug = product.category?.slug ?? "";
+    if (slug === "smartphones") return "smartphone";
+    if (slug === "tablets") return "tablet";
+    if (slug === "wearables") return "watch";
+    if (slug === "audio-headphones" || slug === "speakers") return "audio";
+    if (slug === "chargers-adapters" || slug === "wireless-chargers") return "charger";
+    if (slug === "tablet-keyboards" || slug === "keyboards") return "keyboard";
+    if (slug === "tablet-stylus" || slug === "stylus-pens") return "stylus";
+    return "accessory";
+  }
 
   function getOffer(productId: string) {
     return activeOffers.filter((offer) => offer.product_id === productId)
@@ -277,8 +291,10 @@ export default function Storefront() {
               const selected = compareIds.includes(product.id);
               return <motion.article className="product-card" key={product.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index * .04, .2) }}>
                 <div className="product-visual">
-                  {media ? <Image src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={520} height={420} unoptimized /> : <div className={`device-placeholder device-${product.category?.slug ?? "default"}`}><div className="device-glass" /><span>PIXELVA</span></div>}
+                  {media ? <Image className="product-artwork" src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={520} height={420} unoptimized /> : <div className={`device-placeholder device-${product.category?.slug ?? "default"}`}><div className="device-glass" /><span>PIXELVA</span></div>}
                   <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="artwork-caption">{isFa ? "تصویرسازی اختصاصی Pixelva" : "Original Pixelva artwork"}</span>
+                  <button className="model-preview-button" onClick={() => setActiveModel(product)} aria-label={isFa ? "نمایش مدل سه‌بعدی" : "View 3D model"}><span>◇</span>{isFa ? "نمایش سه‌بعدی" : "View in 3D"}</button>
                   {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
                 </div>
                 <div className="product-meta"><span>{isFa ? product.brand?.name_fa : product.brand?.name_en}</span><span>{isFa ? product.category?.name_fa : product.category?.name_en}</span></div>
@@ -313,6 +329,14 @@ export default function Storefront() {
       </section>}
 
       <footer className="store-footer"><span>© PIXELVA 3D STORE</span><span>{t.demoNotice}</span><Link href="/admin">{t.admin} ↗</Link></footer>
+
+      {activeModel && <div className="model-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveModel(null); }}>
+        <section className="model-modal" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+          <div className="model-modal-header"><div><span className="eyebrow">{isFa ? "تجربه سه‌بعدی تعاملی" : "Interactive 3D experience"}</span><h2 id="model-modal-title">{isFa ? activeModel.name_fa : activeModel.name_en}</h2></div><button className="close-button" onClick={() => setActiveModel(null)} aria-label={t.close}>×</button></div>
+          <ProductModelViewer kind={getModelKind(activeModel)} />
+          <div className="model-modal-footer"><span>{isFa ? "برای چرخاندن مدل، آن را لمس و حرکت بده." : "Drag to rotate the model."}</span><span>{isFa ? "مدل مفهومی دسته‌بندی؛ نه اسکن دقیق سازنده" : "Stylized category model, not a manufacturer scan"}</span></div>
+        </section>
+      </div>}
 
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="cart-drawer" aria-label={t.cart}>
