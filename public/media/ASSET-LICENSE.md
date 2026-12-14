@@ -1,11 +1,16 @@
-# Pixelva Studio visual asset notes
+# Pixelva Studio licensed media register
 
 Updated: 2026-12-14
 
-The SVG files in this directory are original, generic category illustrations created specifically for the Pixelva demo storefront. They are not manufacturer product photographs, do not depict an exact retail SKU, and contain no manufacturer logos or copied product photography.
+The generic Pixelva vector category illustrations previously used on product cards have been removed from the live catalog.
 
-The illustrations are intended as visual category artwork while product-specific manufacturer imagery or licensed 3D scans are unavailable. Do not describe them as official Apple, Samsung, Xiaomi, Google, OnePlus or Nothing imagery.
+The live catalog uses preview renders and interactive 3D embeds from artist-created Sketchfab models selected with the Creative Commons Attribution 4.0 International (CC BY 4.0) license filter. CC BY 4.0 allows redistribution and commercial use provided attribution is supplied. Each product media row stores the exact model page, creator attribution, thumbnail URL, embed URL, and license URL.
 
-The interactive product viewer is generated procedurally by the Pixelva application using Three.js / React Three Fiber. It is a stylized category-level 3D visualization, not a manufacturer CAD model or exact dimensionally accurate replica.
+Important distinction:
+- A model marked "Model match" corresponds to the product name or family found in the 3D asset listing. It is still an independent community-made model, not an official manufacturer CAD file or scan.
+- A model marked "Reference model" is a visually related product, previous generation, or category-level model. It must not be represented as the exact retail SKU.
+- Product specifications remain sourced separately from each manufacturer's product page.
+- Sketchfab's model viewer is embedded remotely. The downloadable GLB archive is not bundled locally: Sketchfab requires a signed-in user and an authorized download flow. No download access has been bypassed.
+- Manufacturer product photography is not copied from Apple, Samsung, Google, Xiaomi, OnePlus, or Nothing pages. Only the licensed Sketchfab model previews and public embed player are used here.
 
-No external stock photos, press images, trademarks, or third-party 3D models are bundled in these assets. Any later third-party asset must have its exact license, permitted use, source URL, attribution requirements and review status recorded in `product_media` before publication.
+Attributions and license links are rendered on each product detail page and are stored in public.product_media.
