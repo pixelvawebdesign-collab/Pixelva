@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
-import { removeNearWhiteBackground } from "@/lib/product-cutout";
+import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
 
 type ShowcaseMedia = {
   media_type: string;
@@ -59,7 +59,7 @@ function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; i
     >
       <div className="hero-model-image">
         <Image
-          src={cutoutSrc ?? image.media_url}
+          src={cutoutSrc ?? getProductImageProxyUrl(image.media_url)}
           alt={name}
           crossOrigin="anonymous"
           onLoad={(event) => {
