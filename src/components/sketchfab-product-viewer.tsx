@@ -178,6 +178,7 @@ export default function SketchfabProductViewer({
               viewer.getCameraLookAt((error, camera) => {
                 if (error || disposed || !camera?.position || !camera?.target) return;
                 baseCameraRef.current = camera;
+                lastZoomRef.current = 1;
                 if (!compact) void captureAngles(viewer, camera, () => !disposed);
               });
             });
@@ -198,6 +199,9 @@ export default function SketchfabProductViewer({
     void initialize();
     return () => {
       disposed = true;
+      setReady(false);
+      setPreparing(false);
+      setShots([]);
       apiRef.current = null;
       baseCameraRef.current = null;
       anglesRef.current = [];
@@ -242,7 +246,7 @@ export default function SketchfabProductViewer({
   }, [compact, active, ready]);
 
   useEffect(() => {
-    if (compact || !ready) return;
+    if (!ready) return;
     const api = apiRef.current;
     if (!api) return;
     const handleStop = () => {
