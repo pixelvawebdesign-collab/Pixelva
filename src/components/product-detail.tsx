@@ -104,7 +104,15 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
         }}
       >
         <motion.div key={activeImage.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
-          <Image src={activeImage.media_url} alt={label} width={1600} height={1200} unoptimized priority />
+          <Image
+            src={activeImage.media_url}
+            alt={label}
+            width={1600}
+            height={1200}
+            unoptimized
+            priority
+            className={activeImage.media_url.includes("/transparent/") ? "detail-gallery-cutout" : undefined}
+          />
         </motion.div>
         <button type="button" className="detail-gallery-arrow previous" onClick={() => move(-1)} aria-label={isFa ? "تصویر قبلی" : "Previous image"}>‹</button>
         <button type="button" className="detail-gallery-arrow next" onClick={() => move(1)} aria-label={isFa ? "تصویر بعدی" : "Next image"}>›</button>

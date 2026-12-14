@@ -1062,3 +1062,14 @@ button { font: inherit; }
   .detail-gallery-stage { min-height: 340px; aspect-ratio: 1.02; }
   .detail-gallery-image { inset: 1% 2%; }
 }
+
+
+/* True transparent retailer assets: the alpha channel stays still while only the device silhouette lifts. */
+.product-visual .product-artwork-transparent {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 38px 32px rgba(0,0,0,.46));
+}
+.detail-gallery-image img.detail-gallery-cutout {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 30px 28px rgba(0,0,0,.32));
+}
