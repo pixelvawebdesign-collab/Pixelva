@@ -18,7 +18,7 @@ const models = [
     badge: "EXACT-NAME MODEL",
     creator: "UnknownOrigin",
     license: "Free Standard",
-    image: "https://media.sketchfab.com/models/15c2b8a3f9eb439e82ab706debc076bd/thumbnails/dc888175583843c894bbf82d2ea566e7/814d45c61ecf411c851ddd47b6ef0bfd.jpeg",
+    embed: "https://sketchfab.com/models/15c2b8a3f9eb439e82ab706debc076bd/embed",
     source: "https://sketchfab.com/3d-models/apple-iphone-18-pro-burgundy-2026-15c2b8a3f9eb439e82ab706debc076bd",
     className: "hero-model-samsung",
   },
@@ -42,7 +42,7 @@ export default function HeroScene() {
           animate={{ y: index === 0 ? [0,-16,0] : index === 1 ? [0,18,0] : [0,-11,0], rotateZ: index === 0 ? [-3,1,-3] : index === 1 ? [5,1,5] : [-5,-1,-5], rotateY: index === 0 ? [-8,3,-8] : index === 1 ? [9,-2,9] : [5,-4,5] }}
           transition={{ duration: 7 + index * 1.4, repeat: Infinity, ease: "easeInOut", delay: index * 0.6 }}
           style={{ transformStyle: "preserve-3d" }}>
-          <div className="hero-model-image"><Image src={model.image} alt={model.name + " 3D model preview"} width={1024} height={576} unoptimized priority={index === 0} /></div>
+          <div className="hero-model-image">{model.image ? <Image src={model.image} alt={model.name + " 3D model preview"} width={1024} height={576} unoptimized priority={index === 0} /> : <iframe src={model.embed + "?autostart=1&ui_infos=0&ui_hint=0"} title={model.name + " interactive 3D model"} allow="autoplay; fullscreen; xr-spatial-tracking" allowFullScreen loading="lazy" />}</div>
           <div className="hero-model-label"><strong>{model.name}</strong><span>{model.badge}</span><a href={model.source} target="_blank" rel="noreferrer">{model.creator} · {model.license} ↗</a></div>
         </motion.article>
       ))}
