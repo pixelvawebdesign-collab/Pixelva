@@ -7,10 +7,10 @@ const models = [
   {
     name: "iPhone 18",
     badge: "CONCEPT PREVIEW",
-    creator: "Atif Animates",
+    creator: "Ranguel",
     license: "CC BY 4.0",
-    image: "https://media.sketchfab.com/models/9754f562824148f48da20a0b5b8afbde/thumbnails/45c2d7e0846149e3b407c3127405e675/27cfbfdfc84c4467be03f9b29a6785ed.jpeg",
-    source: "https://sketchfab.com/3d-models/iphone-18-9754f562824148f48da20a0b5b8afbde",
+    image: "https://media.sketchfab.com/models/277f42d6bdd14cf08b47079311575ecb/thumbnails/886d16246a3f4a27bba954497424971b/cd0e4c94356b4b9488d7aed40ff2c1e6.jpeg",
+    source: "https://sketchfab.com/3d-models/iphone-18-277f42d6bdd14cf08b47079311575ecb",
     className: "hero-model-phone",
   },
   {
