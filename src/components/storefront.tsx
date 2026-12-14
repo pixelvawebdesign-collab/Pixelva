@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+
+import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -13,19 +15,6 @@ const HeroScene = dynamic(() => import("@/components/hero-scene"), {
 });
 
 type Category = { id: string; slug: string; name_fa: string; name_en: string };
-
-function ProductDepthArtwork({ src, alt, index }: { src: string; alt: string; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 0.48, 1], [46, -22, -58]);
-  const z = useTransform(scrollYProgress, [0, 0.48, 1], [-70, 95, -65]);
-  const scale = useTransform(scrollYProgress, [0, 0.48, 1], [0.82, 1.1, 0.84]);
-  const rotateX = useTransform(scrollYProgress, [0, 0.48, 1], [13, -2, 10]);
-  const rotateY = useTransform(scrollYProgress, [0, 0.48, 1], [index % 2 ? 10 : -10, 0, index % 2 ? -8 : 8]);
-  return <motion.div ref={ref} className="product-depth-art" style={{ y, z, scale, rotateX, rotateY, transformPerspective: 1100 }}>
-    <Image className="product-artwork" src={src} alt={alt} width={1024} height={576} unoptimized />
-  </motion.div>;
-}
 
 type Product = {
   id: string; slug: string; name_fa: string; name_en: string; model_code: string | null;
@@ -303,19 +292,19 @@ export default function Storefront() {
                     const isDemo = offer?.source?.market === "DEMO";
                     const selected = compareIds.includes(product.id);
                     const exactModel = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
+                    const modelUrl = model?.media_url ?? "";
                     return <motion.article className="product-card" key={product.id}
-                      initial={{ opacity: 0, y: 30, rotateX: 4 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                      whileHover={{ y: -8, rotateX: 1.5 }} viewport={{ once: true, amount: 0.14 }}
-                      transition={{ duration: 0.55, delay: Math.min(index * .035, .18) }}
-                      style={{ transformStyle: "preserve-3d", perspective: 1200 }}>
+                      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{ duration: 0.42, delay: Math.min(index * .025, .14) }}>
+                      <div className="product-visual">
+                        {modelUrl ? <SketchfabProductViewer modelUrl={modelUrl} previewUrl={media?.media_url} title={isFa ? product.name_fa : product.name_en} compact /> : media ? <Image className="product-artwork" src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={1024} height={576} unoptimized /> : <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>}
+                        <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
+                        <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
+                        <Link className="product-open-link" href={"/products/" + encodeURIComponent(product.slug)}>{isFa ? "مشاهده جزئیات" : "Explore product"} <b>↗</b></Link>
+                        {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
+                      </div>
                       <Link className="product-card-main-link" href={"/products/" + encodeURIComponent(product.slug)}>
-                        <div className="product-visual">
-                          {media ? <ProductDepthArtwork src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} index={index} /> : <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>}
-                          <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
-                          <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
-                          <span className="product-open-link">{isFa ? "مشاهده جزئیات" : "Explore product"} <b>↗</b></span>
-                          {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
-                        </div>
                         <div className="product-meta"><span>{isFa ? product.brand?.name_fa : product.brand?.name_en}</span><span>{isFa ? product.category?.name_fa : product.category?.name_en}</span></div>
                         <h3>{isFa ? product.name_fa : product.name_en}</h3>
                         <p className="product-description">{isFa ? product.description_fa : product.description_en}</p>
