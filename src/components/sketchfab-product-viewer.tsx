@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Camera = { position: number[]; target: number[] };
 type Angle = { id: string; labelFa: string; labelEn: string; position: number[]; target: number[] };
 export type ProductAngleShot = { id: string; labelFa: string; labelEn: string; image: string };
-type Shot = Angle & { image: string };
 
 type ViewerApi = {
   addEventListener(event: string, callback: (data?: unknown) => void): void;
@@ -68,7 +67,6 @@ function rotateY(vector: number[], angle: number): number[] {
 function makeAngles(camera: Camera): Angle[] {
   const target = camera.target;
   const frontVector = camera.position.map((value, i) => value - target[i]);
-  const radius = Math.hypot(...frontVector) || 1;
   const views = [
     { id: "front", labelFa: "نمای جلو", labelEn: "Front", vector: frontVector },
     { id: "right", labelFa: "نمای راست", labelEn: "Right", vector: rotateY(frontVector, Math.PI / 2) },
@@ -186,7 +184,7 @@ export default function SketchfabProductViewer({
     onShotsChange?.([]);
     setSelectedAngle("front");
     lastZoomRef.current = 1;
-  }, [modelUrl]);
+  }, [modelUrl, onShotsChange]);
 
   useEffect(() => {
     if (!active || !uid || !iframeRef.current) return;
