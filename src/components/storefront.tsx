@@ -88,6 +88,8 @@ function formatDate(value: string, language: "fa" | "en") {
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(language === "fa" ? "fa-IR" : "en-GB", { dateStyle: "medium" }).format(date);
 }
 
+const MotionImage = motion.create(Image);
+
 function ProductArtwork({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
   const targetRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
@@ -96,9 +98,16 @@ function ProductArtwork({ src, alt, priority = false }: { src: string; alt: stri
 
   return (
     <div ref={targetRef} className="product-artwork-track">
-      <motion.div className="product-artwork-float" style={{ y, scale }}>
-        <Image src={src} alt={alt} width={1000} height={780} unoptimized priority={priority} className="product-artwork" />
-      </motion.div>
+      <MotionImage
+        src={src}
+        alt={alt}
+        width={1000}
+        height={780}
+        unoptimized
+        priority={priority}
+        className="product-artwork"
+        style={{ y, scale }}
+      />
     </div>
   );
 }
