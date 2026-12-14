@@ -802,8 +802,9 @@ button { font: inherit; }
   height: 100%;
   max-height: none;
   padding: 0;
-  object-fit: contain;
-  transform: scale(1.16);
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
   transform-origin: center 54%;
   filter: drop-shadow(0 28px 25px rgba(0,0,0,.54));
   mix-blend-mode: lighten;
