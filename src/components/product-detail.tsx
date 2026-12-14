@@ -117,7 +117,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
         {image && <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
           <Image src={image.media_url} alt={isFa ? (image.alt_fa ?? title) : (image.alt_en ?? title)} width={1024} height={576} unoptimized priority />
-          <span>{isFa ? "رندر مدل سه‌بعدی" : "3D model render"}</span>
+          <span>{isFa ? "تصویر محصول" : "Product image"}</span>
         </motion.div>}
       </section>
 

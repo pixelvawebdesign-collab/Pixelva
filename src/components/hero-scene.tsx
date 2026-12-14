@@ -1,52 +1,91 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
-const models = [
-  {
-    name: "iPhone 18",
-    badge: "CONCEPT PREVIEW",
-    creator: "Ranguel",
-    license: "CC BY 4.0",
-    image: "https://media.sketchfab.com/models/277f42d6bdd14cf08b47079311575ecb/thumbnails/886d16246a3f4a27bba954497424971b/cd0e4c94356b4b9488d7aed40ff2c1e6.jpeg",
-    source: "https://sketchfab.com/3d-models/iphone-18-277f42d6bdd14cf08b47079311575ecb",
-    className: "hero-model-phone",
-  },
-  {
-    name: "iPhone 18 Pro",
-    badge: "EXACT-NAME MODEL",
-    creator: "UnknownOrigin",
-    license: "Free Standard",
-    embed: "https://sketchfab.com/models/15c2b8a3f9eb439e82ab706debc076bd/embed",
-    source: "https://sketchfab.com/3d-models/apple-iphone-18-pro-burgundy-2026-15c2b8a3f9eb439e82ab706debc076bd",
-    className: "hero-model-samsung",
-  },
-  {
-    name: "iPhone 18 Pro Max",
-    badge: "EXACT-NAME MODEL",
-    creator: "Ranguel",
-    license: "CC BY 4.0",
-    image: "https://media.sketchfab.com/models/00c7189b1cb84cc79dc4d919400f3f03/thumbnails/4e9661c4a41d4498878cff2f7adcfb36/a88a2a12d1164425b2b06ec18341d8ee.jpeg",
-    source: "https://sketchfab.com/3d-models/iphone-18-pro-max-00c7189b1cb84cc79dc4d919400f3f03",
-    className: "hero-model-nothing",
-  },
-];
+type ShowcaseMedia = {
+  media_type: string;
+  media_url: string;
+  alt_fa: string | null;
+  alt_en: string | null;
+  license_status: string;
+  sort_order?: number;
+};
 
-export default function HeroScene() {
+type ShowcaseProduct = {
+  id: string;
+  slug: string;
+  name_fa: string;
+  name_en: string;
+  brand?: { name_fa: string; name_en: string } | null;
+  category?: { slug: string; name_fa: string; name_en: string } | null;
+  media?: ShowcaseMedia[];
+};
+
+const cardClasses = ["hero-model-phone", "hero-model-samsung", "hero-model-nothing"];
+
+function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; index: number; isFa: boolean }) {
+  const cardRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: cardRef, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [18, -34, 18]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [1, 1, 1] : [0.86, 1.18, 0.86]);
+  const z = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [0, 72, 0]);
+  const image = product.media?.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status));
+  if (!image) return null;
+
+  const name = isFa ? product.name_fa : product.name_en;
+  const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
+  const category = isFa ? product.category?.name_fa : product.category?.name_en;
+
   return (
-    <div className="hero-scene hero-real-model-scene" aria-label="iPhone 18 family 3D model previews">
+    <motion.article
+      ref={cardRef}
+      className={"hero-model-card " + cardClasses[index % cardClasses.length]}
+      initial={{ opacity: 0 }}
+      animate={reducedMotion
+        ? { opacity: 1 }
+        : { opacity: [0.96, 1, 0.96], rotateZ: index === 1 ? [4, 0, 4] : [-3, 1, -3], rotateY: index === 1 ? [8, -3, 8] : [-7, 3, -7] }}
+      transition={reducedMotion ? { duration: 0.01 } : { duration: 7 + index * 1.4, repeat: Infinity, ease: "easeInOut", delay: index * 0.45 }}
+      style={{ y, scale, z, transformStyle: "preserve-3d" }}
+    >
+      <div className="hero-model-image">
+        <Image
+          src={image.media_url}
+          alt={name}
+          width={1000}
+          height={780}
+          unoptimized
+          priority={index === 0}
+        />
+      </div>
+      <div className="hero-model-label">
+        <strong>{name}</strong>
+        <span>{[brand, category].filter(Boolean).join(" / ")}</span>
+      </div>
+    </motion.article>
+  );
+}
+
+export default function HeroScene({ products, isFa }: { products: ShowcaseProduct[]; isFa: boolean }) {
+  const imageProducts = products.filter((product) =>
+    product.media?.some((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)),
+  );
+  const phones = imageProducts.filter((product) =>
+    /smartphones|phone|mobile|موبایل|گوشی/i.test(
+      [product.category?.slug, product.category?.name_fa, product.category?.name_en, product.slug].filter(Boolean).join(" "),
+    ),
+  );
+  const featured = (phones.length ? phones : imageProducts).slice(0, 3);
+
+  return (
+    <div className="hero-scene hero-real-model-scene" aria-label={isFa ? "نمایش محصولات منتخب موبایل" : "Featured smartphone products"}>
       <div className="hero-model-halo halo-one" /><div className="hero-model-halo halo-two" />
-      {models.map((model, index) => (
-        <motion.article className={"hero-model-card " + model.className} key={model.name}
-          animate={{ y: index === 0 ? [0,-16,0] : index === 1 ? [0,18,0] : [0,-11,0], rotateZ: index === 0 ? [-3,1,-3] : index === 1 ? [5,1,5] : [-5,-1,-5], rotateY: index === 0 ? [-8,3,-8] : index === 1 ? [9,-2,9] : [5,-4,5] }}
-          transition={{ duration: 7 + index * 1.4, repeat: Infinity, ease: "easeInOut", delay: index * 0.6 }}
-          style={{ transformStyle: "preserve-3d" }}>
-          <div className="hero-model-image">{model.image ? <Image src={model.image} alt={model.name + " 3D model preview"} width={1024} height={576} unoptimized priority={index === 0} /> : <iframe src={model.embed + "?autostart=1&ui_infos=0&ui_hint=0"} title={model.name + " interactive 3D model"} allow="autoplay; fullscreen; xr-spatial-tracking" allowFullScreen loading="lazy" />}</div>
-          <div className="hero-model-label"><strong>{model.name}</strong><span>{model.badge}</span><a href={model.source} target="_blank" rel="noreferrer">{model.creator} · {model.license} ↗</a></div>
-        </motion.article>
+      {featured.map((product, index) => (
+        <HeroProductCard key={product.id} product={product} index={index} isFa={isFa} />
       ))}
-      <span className="hero-model-note">COMMUNITY 3D MODELS · LICENSED / ATTRIBUTED</span>
+      <span className="hero-model-note">{isFa ? "تصاویر محصولات منتخب · حرکت وابسته به اسکرول" : "FEATURED PRODUCT IMAGERY · SCROLL MOTION"}</span>
     </div>
   );
 }

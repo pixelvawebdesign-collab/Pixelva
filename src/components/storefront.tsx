@@ -3,11 +3,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-
-import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -24,7 +22,7 @@ type Product = {
   brand?: { name_fa: string; name_en: string } | null;
   category?: Category | null;
   variants?: { id: string; sku: string | null; color_fa: string | null; color_en: string | null }[];
-  media?: { media_type: string; media_url: string; alt_fa: string | null; alt_en: string | null; license_status: string; attribution?: string | null; source_name?: string | null; source_url?: string | null; license_url?: string | null }[];
+  media?: { media_type: string; media_url: string; alt_fa: string | null; alt_en: string | null; license_status: string; attribution?: string | null; source_name?: string | null; source_url?: string | null; license_url?: string | null; sort_order?: number }[];
 };
 type Offer = {
   id: string; product_id: string; variant_id: string | null; price: string | number; currency: string;
@@ -88,6 +86,21 @@ function money(value: number, currency: string, language: "fa" | "en") {
 function formatDate(value: string, language: "fa" | "en") {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(language === "fa" ? "fa-IR" : "en-GB", { dateStyle: "medium" }).format(date);
+}
+
+function ProductArtwork({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+  const targetRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [20, -30, 20]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.86, 1.16, 0.86]);
+
+  return (
+    <div ref={targetRef} className="product-artwork-track">
+      <motion.div className="product-artwork-float" style={{ y, scale }}>
+        <Image src={src} alt={alt} width={1000} height={780} unoptimized priority={priority} className="product-artwork" />
+      </motion.div>
+    </div>
+  );
 }
 
 export default function Storefront() {
@@ -263,7 +276,7 @@ export default function Storefront() {
           <div className="hero-actions"><a className="primary-button" href="#catalog">{t.explore}<span>↗</span></a><Link className="secondary-button" href="/orders">{t.orders}</Link></div>
           <div className="hero-footnote"><span className="footnote-line" />{t.features}</div>
         </div>
-        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene /><div className="floating-label label-top"><span className="label-pulse" />3D INTERACTIVE</div><div className="floating-label label-bottom"><span>01</span> / PIXELVA STORE</div><div className="visual-glow" /></div>
+        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene products={products} isFa={isFa} /><div className="floating-label label-top"><span className="label-pulse" />PRODUCT MOTION</div><div className="floating-label label-bottom"><span>01</span> / PIXELVA STORE</div><div className="visual-glow" /></div>
       </section>
 
       <section id="catalog" className="catalog-section">
@@ -287,21 +300,26 @@ export default function Storefront() {
                 <div className="product-grid">
                   {group.products.map((product, index) => {
                     const offer = getOffer(product.id);
-                    const media = product.media?.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status));
-                    const model = product.media?.find((item) => item.media_type === "model_3d" && ["approved", "attribution_required"].includes(item.license_status));
+                    const media = product.media
+                      ?.filter((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status))
+                      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
                     const isDemo = offer?.source?.market === "DEMO";
                     const selected = compareIds.includes(product.id);
-                    const exactModel = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
-                    const conceptModel = Boolean(model?.alt_fa?.includes("مفهومی") || model?.alt_en?.includes("concept"));
-                    const modelUrl = model?.media_url ?? "";
                     return <motion.article className="product-card" key={product.id}
                       initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
                       viewport={{ once: true, amount: 0.12 }}
                       transition={{ duration: 0.42, delay: Math.min(index * .025, .14) }}>
                       <div className="product-visual">
-                        {modelUrl ? <SketchfabProductViewer modelUrl={modelUrl} previewUrl={media?.media_url} title={isFa ? product.name_fa : product.name_en} compact isFa={isFa} /> : media ? <Image className="product-artwork" src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={1024} height={576} unoptimized /> : <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>}
+                        {media ? (
+                          <ProductArtwork
+                            src={media.media_url}
+                            alt={isFa ? product.name_fa : product.name_en}
+                            priority={groupIndex === 0 && index < 2}
+                          />
+                        ) : (
+                          <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>
+                        )}
                         <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
-                        <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (conceptModel ? (isFa ? "مدل مفهومی پیش از عرضه" : "Pre-release concept") : exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
                         <Link className="product-open-link" href={"/products/" + encodeURIComponent(product.slug)}>{isFa ? "مشاهده جزئیات" : "Explore product"} <b>↗</b></Link>
                         {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
                       </div>
@@ -314,8 +332,6 @@ export default function Storefront() {
                         <span className={product.verification_status === "official_specs_verified" ? "verification-state verified" : product.verification_status === "official_listing_verified" ? "verification-state listed" : "verification-state pending"}>
                           {isFa ? (product.verification_status === "official_specs_verified" ? "مشخصات رسمی بررسی‌شده" : product.verification_status === "official_listing_verified" ? "فهرست رسمی؛ مشخصات ناقص" : "نیازمند بررسی") : (product.verification_status === "official_specs_verified" ? "Official specs verified" : product.verification_status === "official_listing_verified" ? "Official listing; specs partial" : "Needs review")}
                         </span>
-                        {model?.source_name && <span>{model.source_name}</span>}
-                        {model?.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "اعتبار مدل سه‌بعدی" : "3D model credit"} ↗</a>}
                         {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "منبع رسمی مشخصات" : "Official specs source"} ↗</a>}
                         {product.source_checked_at && <span>{isFa ? "بررسی:" : "Checked:"} {formatDate(product.source_checked_at, language)}</span>}
                       </div>
