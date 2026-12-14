@@ -89,6 +89,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
   const category = isFa ? product.category?.name_fa : product.category?.name_en;
   const description = isFa ? product.description_fa : product.description_en;
+  const matchExact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
 
   return (
     <main className={isFa ? "product-detail-page" : "product-detail-page ltr"} dir={isFa ? "rtl" : "ltr"}>
