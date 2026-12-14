@@ -53,7 +53,7 @@ function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; i
       <div className="hero-model-image">
         <Image
           src={image.media_url}
-          alt={isFa ? (image.alt_fa ?? name) : (image.alt_en ?? name)}
+          alt={name}
           width={1000}
           height={780}
           unoptimized
