@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -274,7 +275,7 @@ export default function Storefront() {
               const selected = compareIds.includes(product.id);
               return <motion.article className="product-card" key={product.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index * .04, .2) }}>
                 <div className="product-visual">
-                  {media ? <img src={media.media_url} alt={isFa ? (product.media?.[0]?.alt_fa ?? product.name_fa) : (product.media?.[0]?.alt_en ?? product.name_en)} loading="lazy" /> : <div className={`device-placeholder device-${product.category?.slug ?? "default"}`}><div className="device-glass" /><span>PIXELVA</span></div>}
+                  {media ? <Image src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={520} height={420} unoptimized /> : <div className={`device-placeholder device-${product.category?.slug ?? "default"}`}><div className="device-glass" /><span>PIXELVA</span></div>}
                   <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
                   {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
                 </div>
@@ -307,7 +308,7 @@ export default function Storefront() {
         <aside className="cart-drawer" aria-label={t.cart}>
           <div className="drawer-heading"><div><span className="eyebrow">{t.cart}</span><h2>{t.cart}</h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label={t.close}>×</button></div>
           {cart.length === 0 ? <div className="empty-state">{t.emptyCart}</div> : <div className="cart-lines">{cart.map((line) => <div className="cart-line" key={line.productId + (line.variantId ?? "")}>
-            <div className="cart-thumb">{line.image ? <img src={line.image} alt="" /> : <span>PV</span>}</div>
+            <div className="cart-thumb">{line.image ? <Image src={line.image} alt="" width={58} height={65} unoptimized /> : <span>PV</span>}</div>
             <div className="cart-line-main"><strong>{isFa ? line.nameFa : line.nameEn}</strong><span>{money(line.price, line.currency, language)}</span><div className="quantity-control"><button onClick={() => changeQuantity(line.productId, line.variantId, -1)} aria-label="Decrease quantity">−</button><b>{line.quantity}</b><button onClick={() => changeQuantity(line.productId, line.variantId, 1)} aria-label="Increase quantity">＋</button><button className="remove-line" onClick={() => removeFromCart(line.productId, line.variantId)}>{t.remove}</button></div></div>
             <strong className="line-total">{money(line.price * line.quantity, line.currency, language)}</strong>
           </div>)}</div>}
