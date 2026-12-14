@@ -93,9 +93,10 @@ const MotionImage = motion.create(Image);
 function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: { src: string; alt: string; priority?: boolean; retailerPhoto?: boolean }) {
   const targetRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
-  // The frame stays still; only the already visually separated foreground image is transformed.
-  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -58, 0, 8]);
-  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.12, 1.46, 1.12, 1.02]);
+  // Keep the frame still. Coolblue transparent PNG/AVIF assets let only the device silhouette move.
+  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -70, 0, 8]);
+  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.14, 1.58, 1.14, 1.02]);
+  const transparentRetailerPhoto = retailerPhoto && src.includes("/transparent/");
 
   return (
     <div ref={targetRef} className="product-artwork-track">
@@ -106,7 +107,7 @@ function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: {
         height={900}
         unoptimized
         priority={priority}
-        className={retailerPhoto ? "product-artwork product-artwork-retailer" : "product-artwork product-artwork-luminance-cutout"}
+        className={transparentRetailerPhoto ? "product-artwork product-artwork-retailer product-artwork-transparent" : retailerPhoto ? "product-artwork product-artwork-retailer" : "product-artwork product-artwork-luminance-cutout"}
         style={{
           y,
           scale,
