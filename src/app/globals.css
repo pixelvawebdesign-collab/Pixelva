@@ -1333,3 +1333,27 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .tech-object { animation: none; }
 }
+
+ 
+/* Product image sizing and depth enhancement: +20% across catalog, hero and detail views. */
+.hero-real-model-scene { perspective: 1040px; }
+.hero-model-image img { width: 120%; height: 120%; object-fit: contain; }
+.category-shelf .product-grid { perspective: 1120px; }
+.product-visual { perspective: 880px; }
+.product-visual .product-artwork {
+  width: 60% !important;
+  height: 60% !important;
+  max-width: 60%;
+  max-height: 60%;
+}
+.detail-product-preview img {
+  width: 120%;
+  max-width: none;
+  max-height: 456px;
+}
+.detail-gallery-image img {
+  width: 120%;
+  height: 120%;
+  max-width: none;
+  max-height: none;
+}
