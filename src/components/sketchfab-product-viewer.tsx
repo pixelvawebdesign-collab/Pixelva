@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type Camera = { position: number[]; target: number[] };
 type Angle = { id: string; labelFa: string; labelEn: string; position: number[]; target: number[] };
+export type ProductAngleShot = { id: string; labelFa: string; labelEn: string; image: string };
 type Shot = Angle & { image: string };
 
 type ViewerApi = {
@@ -73,7 +74,6 @@ function makeAngles(camera: Camera): Angle[] {
     { id: "right", labelFa: "نمای راست", labelEn: "Right", vector: rotateY(frontVector, Math.PI / 2) },
     { id: "back", labelFa: "نمای پشت", labelEn: "Back", vector: rotateY(frontVector, Math.PI) },
     { id: "left", labelFa: "نمای چپ", labelEn: "Left", vector: rotateY(frontVector, -Math.PI / 2) },
-    { id: "three-quarter", labelFa: "نمای سه‌رخ", labelEn: "3/4 view", vector: rotateY(frontVector, Math.PI / 4).map((value, i) => i === 1 ? value + radius * 0.16 : value) },
   ];
   return views.map((view) => ({
     id: view.id,
@@ -95,6 +95,7 @@ export default function SketchfabProductViewer({
   compact = false,
   allowSnapshots = false,
   isFa = true,
+  onShotsChange,
 }: {
   modelUrl: string;
   previewUrl?: string | null;
@@ -102,6 +103,7 @@ export default function SketchfabProductViewer({
   compact?: boolean;
   allowSnapshots?: boolean;
   isFa?: boolean;
+  onShotsChange?: (shots: ProductAngleShot[]) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -113,7 +115,6 @@ export default function SketchfabProductViewer({
   const [active, setActive] = useState(!compact);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [shots, setShots] = useState<Shot[]>([]);
   const [angles, setAngles] = useState<Angle[]>([]);
   const [selectedAngle, setSelectedAngle] = useState("front");
   const [preparing, setPreparing] = useState(false);
@@ -137,6 +138,7 @@ export default function SketchfabProductViewer({
     anglesRef.current = views;
     setAngles(views);
     if (!allowSnapshots) {
+      onShotsChange?.([]);
       setSelectedAngle("front");
       setPreparing(false);
       return;
@@ -150,25 +152,28 @@ export default function SketchfabProductViewer({
       await wait(560);
       if (!isCurrent()) return;
       await new Promise<void>((resolve) => {
-        api.getScreenShot(720, 520, "image/jpeg", (error, image) => {
+        api.getScreenShot(900, 650, "image/png", (error, image) => {
           if (!error && image) captured.push({ ...view, image });
           resolve();
         });
       });
-      if (isCurrent()) setShots([...captured]);
     }
     if (!isCurrent()) return;
     api.setCameraLookAt(views[0].position, views[0].target, 0.4);
     api.setUserInteraction(true);
+    if (captured.length >= 3) {
+      onShotsChange?.(captured.map(({ id, labelFa, labelEn, image }) => ({ id, labelFa, labelEn, image })));
+    } else {
+      onShotsChange?.([]);
+    }
     setSelectedAngle("front");
     setPreparing(false);
-  }, [allowSnapshots]);
+  }, [allowSnapshots, onShotsChange]);
 
   useEffect(() => {
     if (active) return;
     setReady(false);
     setPreparing(false);
-    setShots([]);
     setAngles([]);
     setFailed(false);
   }, [active]);
@@ -177,8 +182,8 @@ export default function SketchfabProductViewer({
     setReady(false);
     setPreparing(false);
     setFailed(false);
-    setShots([]);
     setAngles([]);
+    onShotsChange?.([]);
     setSelectedAngle("front");
     lastZoomRef.current = 1;
   }, [modelUrl]);
@@ -205,7 +210,7 @@ export default function SketchfabProductViewer({
               if (disposed) return;
               setReady(true);
               setFailed(false);
-              viewer.setBackground({ color: [0.043, 0.047, 0.078] });
+              viewer.setBackground(allowSnapshots ? { transparent: true } : { color: [0.043, 0.047, 0.078] });
               viewer.getCameraLookAt((error, camera) => {
                 if (error || disposed || !camera?.position || !camera?.target) return;
                 baseCameraRef.current = camera;
@@ -328,16 +333,13 @@ export default function SketchfabProductViewer({
         <>
           <div className="gallery-viewer-status">{preparing ? (isFa ? "در حال آماده‌سازی نماهای محصول…" : "Preparing the product views…") : ready ? (isFa ? "مدل سه‌بعدی آماده است · برای چرخاندن لمس کن" : "3D model ready · drag to rotate") : (isFa ? "در حال بارگذاری مدل سه‌بعدی…" : "Loading 3D model…")}</div>
           {angles.length > 0 && (
-            <div className={shots.length > 0 ? "model-angle-gallery" : "model-angle-gallery controls-only"} aria-label="Product views">
-              {angles.map((angle) => {
-                const shot = shots.find((item) => item.id === angle.id);
-                return (
-                  <button key={angle.id} type="button" className={selectedAngle === angle.id ? "model-angle-thumb selected" : "model-angle-thumb"} onClick={() => chooseAngle(angle)}>
-                    {shot ? <Image src={shot.image} alt={angle.labelFa} width={180} height={130} unoptimized /> : <span className="angle-symbol">{angle.id === "back" ? "↻" : angle.id === "left" ? "←" : angle.id === "right" ? "→" : angle.id === "three-quarter" ? "◩" : "◉"}</span>}
-                    <span>{isFa ? angle.labelFa : angle.labelEn}</span>
-                  </button>
-                );
-              })}
+            <div className="model-angle-gallery controls-only" aria-label="Product views">
+              {angles.map((angle) => (
+                <button key={angle.id} type="button" className={selectedAngle === angle.id ? "model-angle-thumb selected" : "model-angle-thumb"} onClick={() => chooseAngle(angle)}>
+                  <span className="angle-symbol">{angle.id === "back" ? "↻" : angle.id === "left" ? "←" : angle.id === "right" ? "→" : "◉"}</span>
+                  <span>{isFa ? angle.labelFa : angle.labelEn}</span>
+                </button>
+              ))}
             </div>
           )}
           {ready && <button className="gallery-reload-button" type="button" onClick={resetViewer}>{isFa ? "بارگذاری دوباره مدل" : "Reload model"}</button>}
