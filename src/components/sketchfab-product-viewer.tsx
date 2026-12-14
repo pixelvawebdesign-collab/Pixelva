@@ -186,7 +186,6 @@ export default function SketchfabProductViewer({
   useEffect(() => {
     if (!active || !uid || !iframeRef.current) return;
     let disposed = false;
-    let api: ViewerApi | null = null;
     const iframe = iframeRef.current;
     const initialize = async () => {
       try {
@@ -201,7 +200,6 @@ export default function SketchfabProductViewer({
           ui_annotations: 0,
           success: (viewer) => {
             if (disposed) return;
-            api = viewer;
             apiRef.current = viewer;
             viewer.addEventListener("viewerready", () => {
               if (disposed) return;
