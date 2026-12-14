@@ -1,37 +1,35 @@
-# Pixelva Stage 4 — Original Media and Interactive 3D
+# Stage 4 — Original media and interactive 3D
 
-Updated: 2026-12-14
+Date: 2026-12-14
 
 ## Delivered
-- Eight original vector illustrations for smartphone, tablet, smartwatch, audio, charger, keyboard, stylus and accessory categories.
-- Product media records are attached to the 29 published catalog products.
-- Every media record identifies Pixelva Studio as the creator, links to the exact asset source and asset-license note, includes bilingual alt text, and is approved as original project artwork.
-- Product cards display artwork and provide an on-demand 3D viewer.
-- The 3D viewer renders category-level procedural geometry with Three.js / React Three Fiber. It supports pointer/touch rotation, auto-rotation and responsive sizing. The hero uses a floating smartphone/tablet/watch composition.
-- No third-party image, stock asset, manufacturer press image or third-party 3D model was copied into the repository.
 
-## Accuracy and rights boundaries
-These illustrations and 3D meshes are visual category concepts. They are not exact depictions, scans, CAD models, or official product photography for the named manufacturers. The artwork contains no manufacturer logos. Product identity/specifications continue to come from the catalog's separately recorded official product sources.
+- Eight original Pixelva SVG illustrations: smartphone, tablet, watch, audio, charger, keyboard, stylus and generic accessory.
+- 29 approved original-artwork records in Supabase product_media, one for each published product.
+- Each record has bilingual alt text, creator/source name, exact source URL, license-note URL and attribution.
+- Product cards display local artwork and expose an on-demand 3D viewer.
+- Procedural Three.js / React Three Fiber models cover eight categories. The viewer supports drag/touch rotation and auto-rotation.
+- The hero composition now features a floating phone, tablet and watch.
+- The WebGL product viewer is lazy-loaded and created only when the user opens a model.
 
-Apple's public asset guidance says product photography should be sourced from approved asset kits and warns against copying product photos from its public website. Samsung's German image-rights terms restrict media use to authorized distribution partners and specified marketing contexts. Accordingly, the project does not treat ordinary public product-page images as freely reusable.
+## Rights and accuracy
 
-Before adding any external image/model, record the exact asset URL, source, license URL, attribution text, license status and intended use. Keep the record pending until permission and license scope are verified.
+All bundled illustrations and procedural meshes are generic category concepts created for Pixelva. They are not official manufacturer photography, exact SKU renders, manufacturer CAD files, scans, or third-party GLB models. No external stock media or manufacturer press images were copied.
 
-## Asset map
-| Category | Asset | 3D visualization |
-|---|---|---|
-| Smartphones | `/media/devices/smartphone.svg` | Generic phone |
-| Tablets | `/media/devices/tablet.svg` | Generic tablet |
-| Wearables | `/media/devices/watch.svg` | Generic smartwatch |
-| Audio | `/media/devices/audio.svg` | Generic audio product |
-| Chargers | `/media/devices/charger.svg` | Generic charger |
-| Keyboards | `/media/devices/keyboard.svg` | Generic keyboard |
-| Styluses | `/media/devices/stylus.svg` | Generic stylus |
-| Other accessories | `/media/devices/accessory.svg` | Generic accessory |
+Apple's asset guidance directs partners to use approved product asset kits and warns against copying public website product photos. Samsung's German image-rights terms restrict media use to authorized distribution partners and specified marketing contexts. Do not treat a public product page or a search result as a reuse license.
 
-## Operational notes
-- The product detail viewer creates one WebGL canvas only when opened; it is not instantiated once per catalog card.
-- SVG illustrations are lightweight and use local same-origin assets.
-- The original media library is in the GitHub repository under `public/media/devices`; Supabase `product_media` stores their public URLs and provenance metadata.
-- No paid asset provider, paid API, new subscription, or deployment upgrade was used.
-- Stage 4 does not add real prices or enable real payment/order processing.
+For any future third-party image/model, verify the exact asset license, intended use, permission scope and attribution. Keep the product_media record pending until approved.
+
+## Asset locations
+
+- public/media/devices/smartphone.svg
+- public/media/devices/tablet.svg
+- public/media/devices/watch.svg
+- public/media/devices/audio.svg
+- public/media/devices/charger.svg
+- public/media/devices/keyboard.svg
+- public/media/devices/stylus.svg
+- public/media/devices/accessory.svg
+- public/media/ASSET-LICENSE.md
+
+No paid asset provider, paid API, new subscription, or deployment upgrade was used. Stage 4 does not add real prices, real payments, or real checkout.

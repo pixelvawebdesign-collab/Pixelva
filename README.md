@@ -78,3 +78,12 @@ The demo storefront includes a responsive bilingual catalog, RTL/LTR switching, 
 - The hero scene now features a floating device composition instead of an abstract orb.
 - Each media record includes source, asset URL, license URL, attribution and an approved status for original project-created artwork. Third-party assets must remain pending until their exact license and permissions are checked.
 - Manufacturer photography is intentionally not copied from product pages. Obtain permission or use partner-approved asset kits before replacing these original illustrations with official product photography.
+
+
+## Stage 4 — Original media and interactive 3D
+
+- Eight original Pixelva SVG category illustrations live in public/media/devices and are referenced by product_media records. They are generic category artwork, not official manufacturer photography or exact product renders.
+- Product cards include an interactive 3D viewer powered by React Three Fiber / Three.js. Models are procedural category-level geometry for smartphones, tablets, watches, audio, chargers, keyboards, styluses and accessories; users can drag to rotate. They are not manufacturer CAD/GLB scans.
+- The hero scene features a floating device composition.
+- Each media record includes source, asset URL, license URL, attribution and an approved status for original project-created artwork. Third-party assets must remain pending until their exact license and permissions are checked.
+- Manufacturer photography is intentionally not copied from product pages. Obtain permission or use partner-approved asset kits before replacing these original illustrations with official product photography.
