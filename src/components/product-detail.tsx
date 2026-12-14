@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
 type Media = {
   media_type: string;
@@ -56,40 +57,24 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function ThreeDStage({ product, model, isFa }: { product: Product; model: Media | undefined; isFa: boolean }) {
-  const stageRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 0.3, 0.68, 1], [110, -18, 30, -85]);
-  const z = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [-100, 120, 55, -120]);
-  const rotateX = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [13, -2, 4, -10]);
-  const scale = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0.82, 1.06, 0.98, 0.84]);
+function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
   const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
   if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی مجاز ثبت نشده است." : "No licensed 3D model has been registered for this product yet."}</div>;
 
   return (
-    <section ref={stageRef} className="detail-model-section" aria-label={isFa ? "نمایش سه‌بعدی محصول" : "Interactive product model"}>
+    <section className="detail-model-section" aria-label={isFa ? "نمایش سه‌بعدی محصول" : "Interactive product model"}>
       <div className="detail-model-heading">
         <div><span className="detail-kicker">PIXELVA / 3D LAB</span><h2>{isFa ? "از تمام زوایا کشفش کن" : "Explore from every angle"}</h2></div>
         <span className={exact ? "model-match exact" : "model-match reference"}>{exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
       </div>
-      <motion.div className="detail-model-frame" style={{ y, z, rotateX, scale, transformPerspective: 1450 }}>
-        <div className="detail-model-glow" />
-        <iframe
-          src={model.media_url}
-          title={`${product.name_en} interactive 3D model`}
-          allow="autoplay; fullscreen; xr-spatial-tracking"
-          allowFullScreen
-          loading="eager"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-        <div className="detail-model-hint">{isFa ? "با لمس و کشیدن، مدل را بچرخان؛ اسکرول هم عمق صحنه را تغییر می‌دهد." : "Drag to rotate. Scrolling moves the model through the scene."}</div>
-      </motion.div>
+      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} />
       <div className="detail-attribution">
         <div><strong>{isFa ? "سازنده و مجوز مدل" : "Model creator & license"}</strong><span>{model.source_name ?? "Sketchfab creator"}</span></div>
         {model.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "صفحه اصلی مدل" : "Model source"} ↗</a>}
-        {model.license_url && <a href={model.license_url} target="_blank" rel="noreferrer">CC BY 4.0 ↗</a>}
+        {model.license_url && <a href={model.license_url} target="_blank" rel="noreferrer">{model.license_url.includes("creativecommons.org") ? "CC BY 4.0" : (isFa ? "شرایط مجوز Sketchfab" : "Sketchfab license")} ↗</a>}
         {model.attribution && <p>{model.attribution}</p>}
       </div>
+      <p className="detail-model-caveat">{exact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
     </section>
   );
 }
@@ -136,7 +121,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         </motion.div>
       </section>
 
-      <ThreeDStage product={product} model={model} isFa={isFa} />
+      <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} />
 
       <section className="detail-specs-section">
         <div className="detail-section-title"><span className="detail-kicker">01 / TECHNICAL SHEET</span><h2>{isFa ? "مشخصات فنی و جزئیات" : "Technical specifications"}</h2><p>{isFa ? "اطلاعات ثبت‌شده برای این محصول؛ مقادیر منطقه‌ای ممکن است متفاوت باشند." : "Catalogued product information; regional configurations may differ."}</p></div>
