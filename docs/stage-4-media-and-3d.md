@@ -1,35 +1,41 @@
-# Stage 4 — Original media and interactive 3D
+# Licensed model media and immersive 3D detail pages
 
-Date: 2026-12-14
+Updated: 2026-12-14
 
-## Delivered
+## What is live
 
-- Eight original Pixelva SVG illustrations: smartphone, tablet, watch, audio, charger, keyboard, stylus and generic accessory.
-- 29 approved original-artwork records in Supabase product_media, one for each published product.
-- Each record has bilingual alt text, creator/source name, exact source URL, license-note URL and attribution.
-- Product cards display local artwork and expose an on-demand 3D viewer.
-- Procedural Three.js / React Three Fiber models cover eight categories. The viewer supports drag/touch rotation and auto-rotation.
-- The hero composition now features a floating phone, tablet and watch.
-- The WebGL product viewer is lazy-loaded and created only when the user opens a model.
+The Pixelva catalog contains 29 published product records. Each record now has a CC BY 4.0 model-preview image and a public Sketchfab interactive viewer embed. The former eight generic SVG category artworks were removed from the database and deleted from the repository.
 
-## Rights and accuracy
+Products are grouped by their canonical `categories` foreign key. Selecting a category filters to that shelf; selecting All displays one shelf for each category. Every product's image and title link to `/products/[slug]`.
 
-All bundled illustrations and procedural meshes are generic category concepts created for Pixelva. They are not official manufacturer photography, exact SKU renders, manufacturer CAD files, scans, or third-party GLB models. No external stock media or manufacturer press images were copied.
+The dynamic product page fetches the published record from Supabase and renders:
+- product title, brand, category, family and model code;
+- the recorded bilingual description and technical specification JSON;
+- available product variants, color, capacity, model number, SKU and attributes;
+- official product-specification source, verification state and last-check timestamp;
+- the CC BY media attribution, license link and model source;
+- the interactive 3D model viewer.
 
-Apple's asset guidance directs partners to use approved product asset kits and warns against copying public website product photos. Samsung's German image-rights terms restrict media use to authorized distribution partners and specified marketing contexts. Do not treat a public product page or a search result as a reuse license.
+## Motion and interaction
 
-For any future third-party image/model, verify the exact asset license, intended use, permission scope and attribution. Keep the product_media record pending until approved.
+Catalog model previews use scroll-linked Framer Motion transforms (perspective, translate depth, scale, rotation and vertical movement), plus hover elevation. The homepage hero layers three credited community model renders with continuous gentle motion.
 
-## Asset locations
+The product detail stage embeds the third-party Sketchfab viewer in a large responsive frame. Its frame moves on scroll with depth/scale/perspective choreography. Users can also interact directly with the hosted viewer to rotate and inspect the asset.
 
-- public/media/devices/smartphone.svg
-- public/media/devices/tablet.svg
-- public/media/devices/watch.svg
-- public/media/devices/audio.svg
-- public/media/devices/charger.svg
-- public/media/devices/keyboard.svg
-- public/media/devices/stylus.svg
-- public/media/devices/accessory.svg
-- public/media/ASSET-LICENSE.md
+## Asset provenance and license
 
-No paid asset provider, paid API, new subscription, or deployment upgrade was used. Stage 4 does not add real prices, real payments, or real checkout.
+All third-party model media were selected from downloadable Sketchfab models filtered to CC BY 4.0 and verified through model metadata. Each product media row stores:
+- exact Sketchfab model title and creator credit;
+- model page URL;
+- thumbnail preview URL;
+- interactive embed URL;
+- CC BY 4.0 license URL;
+- an explicit Persian and English note marking the asset as an exact-name match or a reference model.
+
+A model marked as a reference may represent a previous generation, similar product family or category form. It must not be presented as the exact retail SKU. The exact-name matches in this release are iPhone 18 Pro Max, Samsung Galaxy S26 Ultra and Nothing Phone 4a Pro. The remaining records are explicitly described as reference models.
+
+## Download limitation
+
+Sketchfab reports these models as downloadable, but its Data API does not expose a public archive URL. The downloadable GLB archive requires a signed-in user and the authorized download flow. Therefore the application currently embeds each creator-hosted interactive viewer and uses the licensable preview image; the GLB archives have not been bundled into the repository or Supabase Storage. No sign-in or access control was bypassed.
+
+Official product photos are not scraped or copied from Apple, Samsung, Google, Xiaomi, OnePlus or Nothing product pages. All product specifications continue to cite the manufacturer's specification source separately from the community-created 3D artwork.
