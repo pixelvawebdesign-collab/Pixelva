@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 
 type Product = {
   id: string; slug: string; name_fa: string; name_en: string; model_code: string | null;
@@ -106,7 +107,7 @@ export default function AdminClient() {
   }
 
   if (!authenticated || !dashboard) return <main className="admin-login-page" dir="rtl">
-    <header className="simple-top"><a className="brand" href="/"><span className="brand-mark">P.</span><span>PIXELVA</span></a><a href="/">بازگشت به فروشگاه ↗</a></header>
+    <header className="simple-top"><Link className="brand" href="/"><span className="brand-mark">P.</span><span>PIXELVA</span></Link><Link href="/">بازگشت به فروشگاه ↗</Link></header>
     <form className="admin-login-card" onSubmit={login}>
       <div className="eyebrow"><span className="eyebrow-dot" />PIXELVA CONTROL ROOM</div>
       <h1>ورود به پنل مدیریت</h1>
