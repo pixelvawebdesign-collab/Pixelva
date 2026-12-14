@@ -1,6 +1,6 @@
 import { apiError, supabaseRead } from "@/lib/supabase-rest";
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 type CatalogProduct = {
   id: string;
@@ -33,11 +33,11 @@ export async function GET() {
       publication_status: "eq.published",
       order: "updated_at.desc",
       limit: "100",
-    });
+    }, { revalidate: 0 });
 
     return Response.json(
       { data, count: data.length },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (error) {
     return apiError(error);
