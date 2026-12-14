@@ -32,7 +32,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
   const licensedMedia = (product.media ?? []).filter((item) =>
     ["approved", "attribution_required"].includes(item.license_status) ||
-    (item.license_status === "pending" && item.source_name?.startsWith("Retailer gallery:") && Boolean(item.source_url))
+    (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
   );
   return <ProductDetail product={{ ...product, media: licensedMedia, variants: product.variants ?? [] }} />;
 }
