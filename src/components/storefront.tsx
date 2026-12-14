@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -236,10 +237,10 @@ export default function Storefront() {
           <a href="#catalog">{t.products}</a><a href="#catalog">{t.brands}</a><a href="/orders">{t.orders}</a>
         </nav>
         <div className="top-actions">
-          <a className="language-toggle cart-nav-link" href="/orders" aria-label={t.orders}>◷</a>
+          <Link className="language-toggle cart-nav-link" href="/orders" aria-label={t.orders}>◷</Link>
           <button className="language-toggle" onClick={() => setLanguage(isFa ? "en" : "fa")}>{isFa ? "EN" : "فا"}</button>
           <button className="menu-link cart-trigger" onClick={() => setCartOpen(true)}>{t.cart} <span>({cart.reduce((n, item) => n + item.quantity, 0)})</span></button>
-          <a className="menu-link" href="/admin">{t.admin} ↗</a>
+          <Link className="menu-link" href="/admin">{t.admin} ↗</Link>
         </div>
       </header>
 
@@ -248,7 +249,7 @@ export default function Storefront() {
           <motion.div className="eyebrow" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}><span className="eyebrow-dot" />{t.eyebrow}</motion.div>
           <motion.h1 id="hero-title" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>{t.title}<br /><span>{t.accent}</span></motion.h1>
           <motion.p className="hero-description" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t.description}</motion.p>
-          <div className="hero-actions"><a className="primary-button" href="#catalog">{t.explore}<span>↗</span></a><a className="secondary-button" href="/orders">{t.orders}</a></div>
+          <div className="hero-actions"><a className="primary-button" href="#catalog">{t.explore}<span>↗</span></a><Link className="secondary-button" href="/orders">{t.orders}</Link></div>
           <div className="hero-footnote"><span className="footnote-line" />{t.features}</div>
         </div>
         <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene /><div className="floating-label label-top"><span className="label-pulse" />3D INTERACTIVE</div><div className="floating-label label-bottom"><span>01</span> / PIXELVA STORE</div><div className="visual-glow" /></div>
@@ -264,7 +265,7 @@ export default function Storefront() {
           <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} aria-label={t.all}><option value="all">{t.all}</option>{categories.map((category) => <option key={category.id} value={category.id}>{isFa ? category.name_fa : category.name_en}</option>)}</select>
         </div>
         {notice && <div className="store-notice" role="status">{notice}<button onClick={() => setNotice("")}>×</button></div>}
-        {loading ? <div className="empty-state">{t.loading}</div> : loadError ? <div className="empty-state">{loadError}</div> : filtered.length === 0 ? <div className="empty-state">{products.length ? t.searchEmpty : t.empty}<a href="/admin">{isFa ? "افزودن محصول در پنل مدیریت" : "Add products in admin"}</a></div> : (
+        {loading ? <div className="empty-state">{t.loading}</div> : loadError ? <div className="empty-state">{loadError}</div> : filtered.length === 0 ? <div className="empty-state">{products.length ? t.searchEmpty : t.empty}<Link href="/admin">{isFa ? "افزودن محصول در پنل مدیریت" : "Add products in admin"}</Link></div> : (
           <div className="product-grid">
             {filtered.map((product, index) => {
               const offer = getOffer(product.id);
@@ -300,7 +301,7 @@ export default function Storefront() {
         </tbody></table></div>
       </section>}
 
-      <footer className="store-footer"><span>© PIXELVA 3D STORE</span><span>{t.demoNotice}</span><a href="/admin">{t.admin} ↗</a></footer>
+      <footer className="store-footer"><span>© PIXELVA 3D STORE</span><span>{t.demoNotice}</span><Link href="/admin">{t.admin} ↗</Link></footer>
 
       {cartOpen && <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
         <aside className="cart-drawer" aria-label={t.cart}>
