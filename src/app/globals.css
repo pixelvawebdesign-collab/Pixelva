@@ -659,3 +659,41 @@ button { font: inherit; }
   .product-card:hover { transform:none; }
   .model-angle-thumb { transition:none; }
 }
+
+
+/* Loading placeholders and embedded model surfaces */
+.card-3d-placeholder {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(190,174,255,.13);
+  border-radius:18px;
+  background:radial-gradient(circle at 50% 43%,rgba(121,99,211,.17),transparent 58%),#0b0c14;
+  color:#9b91b6;
+  font:9px/1.5 Arial,sans-serif;
+  letter-spacing:.16em;
+  pointer-events:none;
+}
+.gallery-3d-placeholder {
+  min-height:clamp(340px,48vh,540px);
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(190,174,255,.16);
+  border-radius:20px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(104,79,192,.16),transparent 62%),#0b0c14;
+  color:#a59abf;
+  font-size:11px;
+}
+.hero-model-image iframe {
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#0b0c14;
+}
+.hero-model-label>span {
+  color:#c6b8ff;
+  font-size:8px;
+  letter-spacing:.12em;
+}
