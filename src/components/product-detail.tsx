@@ -58,7 +58,7 @@ function formatValue(value: unknown): string {
 }
 
 function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
-  const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
+  const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
   if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی مجاز ثبت نشده است." : "No licensed 3D model has been registered for this product yet."}</div>;
 
   return (
@@ -74,7 +74,7 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
         {model.license_url && <a href={model.license_url} target="_blank" rel="noreferrer">{model.license_url.includes("creativecommons.org") ? "CC BY 4.0" : (isFa ? "شرایط مجوز Sketchfab" : "Sketchfab license")} ↗</a>}
         {model.attribution && <p>{model.attribution}</p>}
       </div>
-      <p className="detail-model-caveat">{exact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
+      <p className="detail-model-caveat">{product.slug === "apple-iphone-18" ? (isFa ? "این یک طرح مفهومی پیش از عرضه است؛ مدل استاندارد iPhone 18 تا تاریخ ۱۴ دسامبر ۲۰۲۶ هنوز رسماً معرفی نشده و نسخه نهایی می‌تواند متفاوت باشد." : "This is a pre-release concept. The standard iPhone 18 had not been officially announced as of December 14, 2026; final hardware may differ.") : exact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
     </section>
   );
 }
@@ -147,7 +147,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       <section className="detail-source-section">
         <div><span className="detail-kicker">03 / SOURCE & VERIFICATION</span><h2>{isFa ? "منابع و اعتبار اطلاعات" : "Sources & verification"}</h2></div>
         <div className="detail-source-card">
-          <p>{isFa ? "مشخصات از صفحه رسمی محصول گردآوری شده‌اند. تصاویر و مدل سه‌بعدی، آثار مستقل دارای مجوز هستند و تصویر رسمی سازنده محسوب نمی‌شوند." : "Specifications are sourced from the product's official page. Images and 3D models are separately licensed community works, not official manufacturer photography."}</p>
+          <p>{product.source_url ? (isFa ? "مشخصات ثبت‌شده از منبع رسمی محصول گردآوری شده‌اند. تصاویر و مدل سه‌بعدی، آثار مستقل سازندگان هستند و تصویر رسمی کارخانه محسوب نمی‌شوند." : "Recorded specifications are sourced from the official product page. Images and 3D models are independent creator works, not official manufacturer photography.") : (isFa ? "برای نسخه استاندارد iPhone 18 هنوز منبع رسمی مشخصات منتشر نشده است؛ این صفحه فقط پیش‌نمایش مفهومی را نمایش می‌دهد." : "No official specification source is available yet for the standard iPhone 18; this page is only a concept preview.")}</p>
           {product.source_name && <span>{product.source_name}</span>}
           {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "مشاهده منبع مشخصات" : "Open specification source"} ↗</a>}
           {product.source_checked_at && <small>{isFa ? "آخرین بررسی منبع:" : "Source last checked:"} {new Date(product.source_checked_at).toLocaleString(isFa ? "fa-IR" : "en-GB")}</small>}
