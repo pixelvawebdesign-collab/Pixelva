@@ -4,12 +4,6 @@ const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABAS
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const requestOrigin = new URL(request.url).origin;
-  if (origin && origin !== requestOrigin) {
-    return Response.json({ error: "Origin not allowed" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
   const token = request.headers.get("x-admin-token") ?? "";
   if (token.length < 32 || token.length > 256) {
     return Response.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
