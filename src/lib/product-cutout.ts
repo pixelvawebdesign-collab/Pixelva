@@ -24,7 +24,9 @@ export function removeNearWhiteBackground(image: HTMLImageElement): string | nul
     const corners = cornerPoints.map((offset) => ({
       r: pixels[offset], g: pixels[offset + 1], b: pixels[offset + 2], a: pixels[offset + 3],
     }));
-    if (corners.some((p) => p.a < 245)) return null;
+    const transparentCorners = corners.filter((p) => p.a < 245).length;
+    if (transparentCorners >= 3) return image.currentSrc || null;
+    if (transparentCorners > 0) return null;
     const background = {
       r: corners.reduce((sum, p) => sum + p.r, 0) / corners.length,
       g: corners.reduce((sum, p) => sum + p.g, 0) / corners.length,
