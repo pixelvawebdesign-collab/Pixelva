@@ -67,7 +67,7 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
         <div><span className="detail-kicker">PIXELVA / 3D LAB</span><h2>{isFa ? "از تمام زوایا کشفش کن" : "Explore from every angle"}</h2></div>
         <span className={exact ? "model-match exact" : "model-match reference"}>{exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
       </div>
-      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} />
+      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} allowSnapshots={Boolean(model.license_url?.includes("creativecommons.org/licenses/by/4.0/"))} />
       <div className="detail-attribution">
         <div><strong>{isFa ? "سازنده و مجوز مدل" : "Model creator & license"}</strong><span>{model.source_name ?? "Sketchfab creator"}</span></div>
         {model.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "صفحه اصلی مدل" : "Model source"} ↗</a>}
