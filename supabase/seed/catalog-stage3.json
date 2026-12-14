@@ -1183,7 +1183,7 @@
     "name_fa": "شیائومی ۱۸ پرو",
     "variants": [
       {
-        "sku": "PV-XIAOMI-18-PRO-01",
+        "sku": "PV-XIAOMI-18-PRO-256",
         "color_en": null,
         "color_fa": null,
         "is_active": true,
@@ -1194,7 +1194,59 @@
         "storage_gb": 256
       },
       {
-        "sku": "PV-XIAOMI-18-PRO-02",
+        "sku": "PV-XIAOMI-18-PRO-512",
+        "color_en": null,
+        "color_fa": null,
+        "is_active": true,
+        "attributes": {
+          "ram_gb": 12,
+          "storage_gb": 512
+        },
+        "storage_gb": 512
+      }
+    ],
+    "brand_slug": "xiaomi",
+    "model_code": null,
+    "source_url": "https://www.mi.com/global/product/xiaomi-18-pro-max/specs/",
+    "source_name": "Xiaomi Global Specifications",
+    "release_year": 2026,
+    "category_slug": "smartphones",
+    "source_locale": "global",
+    "description_en": "Compact Xiaomi flagship with a 6.4-inch Privacy Display, dual 200MP Leica cameras and a 6,000mAh battery.",
+    "description_fa": "پرچم‌دار جمع‌وجورتر شیائومی با نمایشگر ۶.۴ اینچی Privacy Display، دوربین دوگانه Leica با حسگرهای ۲۰۰ مگاپیکسلی و باتری ۶۰۰۰ میلی‌آمپرساعتی.",
+    "product_family": "Xiaomi 18",
+    "specifications": {
+      "camera": "200MP Leica main + 200MP Leica telephoto + 50MP ultra-wide; 50MP autofocus front",
+      "colors": "White, Black, Cosmic Blue, Velvet Red",
+      "display": "6.4-inch Xiaomi Privacy Display, LTPO 1–120Hz; 2.7-inch rear AMOLED",
+      "processor": "Snapdragon 8 Elite Gen 6",
+      "durability": "IP68",
+      "connectivity": "5G, Wi-Fi 7, Bluetooth 6.0, NFC, USB-C",
+      "memory_storage": "12GB+256GB / 12GB+512GB; LPDDR5X, UFS 4.1",
+      "battery_charging": "6,000mAh typical; 90W wired HyperCharge; 50W wireless HyperCharge"
+    },
+    "source_checked_at": "2026-12-14T13:31:47.97484+00:00",
+    "publication_status": "published",
+    "verification_status": "official_specs_verified"
+  },
+  {
+    "slug": "xiaomi-18-pro-max",
+    "name_en": "Xiaomi 18 Pro Max",
+    "name_fa": "شیائومی ۱۸ پرو مکس",
+    "variants": [
+      {
+        "sku": "PV-XIAOMI-18-PRO-MAX-01",
+        "color_en": null,
+        "color_fa": null,
+        "is_active": true,
+        "attributes": {
+          "ram_gb": 12,
+          "storage_gb": 256
+        },
+        "storage_gb": 256
+      },
+      {
+        "sku": "PV-XIAOMI-18-PRO-MAX-02",
         "color_en": null,
         "color_fa": null,
         "is_active": true,
@@ -1212,21 +1264,21 @@
     "release_year": 2026,
     "category_slug": "smartphones",
     "source_locale": "global",
-    "description_en": "6.4-inch LTPO 1–120Hz plus 2.7-inch rear AMOLED; Snapdragon 8 Elite Gen 6; 200MP Leica main/telephoto; 6,000mAh; 90W wired/50W wireless; IP68.",
-    "description_fa": "گوشی پرچم‌دار شیائومی با نمایشگر دوگانه، دوربین Leica و شارژ سریع سیمی و بی‌سیم.",
+    "description_en": "Larger Xiaomi flagship with a 6.9-inch Privacy Display, dual 200MP Leica cameras and a 7,050mAh battery.",
+    "description_fa": "مدل بزرگ‌تر سری پرچم‌دار شیائومی با نمایشگر ۶.۹ اینچی Privacy Display، دوربین Leica دوگانه ۲۰۰ مگاپیکسلی و باتری ۷۰۵۰ میلی‌آمپرساعتی.",
     "product_family": "Xiaomi 18",
     "specifications": {
-      "camera": "200MP Leica main + 200MP Leica 75mm telephoto + 50MP ultra-wide; 50MP autofocus front",
-      "colors": "Velvet Red, Black, White, Cosmic Blue",
-      "display": "6.4-inch Xiaomi Privacy Display, 2436×1120, LTPO 1–120Hz; 2.7-inch rear AMOLED 912×596",
-      "processor": "Snapdragon 8 Elite Gen 6, 2nm process",
+      "camera": "200MP Leica main + 200MP Leica telephoto; 50MP ultra-wide",
+      "colors": "White, Black, Cosmic Blue, Velvet Red",
+      "display": "6.9-inch Xiaomi Privacy Display, 2624×1208, LTPO 1–120Hz; 2.9-inch AMOLED rear display 976×596",
+      "processor": "Snapdragon 8 Elite Extreme Gen 6",
       "durability": "IP68",
-      "connectivity": "5G, Wi-Fi 7, Bluetooth 6.0, NFC, USB-C",
-      "memory_storage": "12GB + 256GB / 12GB + 512GB; LPDDR5X, UFS 4.1",
-      "battery_charging": "6,000mAh typical; 90W wired HyperCharge; 50W wireless HyperCharge",
-      "dimensions_weight": "151.8×72×8.46mm; 198g (most colors); Cosmic Blue 203g"
+      "connectivity": "5G, Wi-Fi 7, Bluetooth, NFC, USB-C",
+      "memory_storage": "12GB+256GB / 12GB+512GB / 16GB+1TB; LPDDR5X, UFS 4.1",
+      "battery_charging": "7,050mAh typical; 100W wired; 50W wireless",
+      "dimensions_weight": "163.39×77.6×8.39mm; 229g (standard colors)"
     },
-    "source_checked_at": "2026-12-14T13:21:09.052611+00:00",
+    "source_checked_at": "2026-12-14T13:31:47.97484+00:00",
     "publication_status": "published",
     "verification_status": "official_specs_verified"
   },

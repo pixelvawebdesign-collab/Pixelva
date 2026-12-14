@@ -4,8 +4,8 @@ Snapshot date: 2026-12-14
 
 ## Current catalog snapshot
 
-- 28 published product records across Apple, Samsung, Xiaomi, Google, OnePlus and Nothing.
-- 56 active variants. `PV-*` SKUs are Pixelva internal identifiers, not manufacturer part numbers.
+- 29 published product records across Apple, Samsung, Xiaomi, Google, OnePlus and Nothing.
+- 58 active variants. `PV-*` SKUs are Pixelva internal identifiers, not manufacturer part numbers.
 - 23 products have selected specification fields checked against an official manufacturer specification page.
 - 5 products are verified only as official product listings; their specification sheets are incomplete and the storefront labels them accordingly.
 - 22 accessory and device-specific subcategories are available under Accessories, Tablets and Wearables.
