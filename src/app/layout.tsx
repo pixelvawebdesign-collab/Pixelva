@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "تجربه‌ای سه‌بعدی برای کشف گوشی‌ها، تبلت‌ها، ساعت‌های هوشمند و لوازم جانبی.",
   applicationName: "Pixelva 3D Store",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
