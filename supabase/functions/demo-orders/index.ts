@@ -17,17 +17,17 @@ const allowedOrigins = new Set([
   "http://localhost:3000",
 ]);
 
-const corsHeaders = (origin: string | null) => {
+function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-    "Vary": "Origin",
+    Vary: "Origin",
   };
   if (origin && allowedOrigins.has(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;
-};
+}
 
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
@@ -44,18 +44,17 @@ Deno.serve(async (request: Request) => {
   }
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 16_384) {
+  if (Number.isFinite(contentLength) && contentLength > 16_384) {
     return Response.json({ error: "Request body is too large" }, { status: 413, headers: cors });
-  }
-
-  if (!supabaseUrl || !serviceKey) {
-    console.error("Supabase server credentials are not configured for demo-orders");
-    return Response.json({ error: "Order service is temporarily unavailable" }, { status: 503, headers: cors });
   }
 
   let body: { items?: unknown; currency?: unknown };
   try {
-    body = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 16_384) {
+      return Response.json({ error: "Request body is too large" }, { status: 413, headers: cors });
+    }
+    body = JSON.parse(rawBody);
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400, headers: cors });
   }
@@ -67,26 +66,42 @@ Deno.serve(async (request: Request) => {
     return Response.json({ error: "Currency must be a three-letter ISO code" }, { status: 400, headers: cors });
   }
 
+  // Supabase's edge proxy provides cf-connecting-ip; x-forwarded-for is the fallback.
   const clientIp =
     request.headers.get("cf-connecting-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown";
+    request.headers.get("x-real-ip");
+  if (!clientIp) {
+    return Response.json({ error: "Unable to verify client network address" }, { status: 503, headers: cors });
+  }
+
+  if (!supabaseUrl || !serviceKey) {
+    console.error("Supabase server credentials are not configured for demo-orders");
+    return Response.json({ error: "Order service is temporarily unavailable" }, { status: 503, headers: cors });
+  }
 
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // Commit the attempt in its own DB transaction, so invalid carts cannot roll back the rate limit.
+  const { data: allowed, error: rateError } = await supabase.rpc("check_demo_order_rate_limit", {
+    p_client_ip: clientIp.slice(0, 64),
+  });
+  if (rateError) {
+    console.error("Demo order rate-limit check failed", { code: rateError.code });
+    return Response.json({ error: "Order service is temporarily unavailable" }, { status: 503, headers: cors });
+  }
+  if (allowed !== true) {
+    return Response.json({ error: "Too many demo order attempts. Please try again later." }, { status: 429, headers: cors });
+  }
+
   const { data, error } = await supabase.rpc("create_demo_order", {
     p_items: body.items,
     p_currency: body.currency.trim().toUpperCase(),
-    p_client_ip: clientIp.slice(0, 64),
   });
 
   if (error) {
-    if (error.code === "P0001" || error.message.toLowerCase().includes("rate limit")) {
-      return Response.json({ error: "Too many demo orders. Please try again later." }, { status: 429, headers: cors });
-    }
     if (error.code === "22023" || error.code === "22P02") {
       return Response.json({ error: error.message }, { status: 400, headers: cors });
     }
