@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { removeNearWhiteBackground } from "@/lib/product-cutout";
 
 type ShowcaseMedia = {
   media_type: string;
@@ -10,6 +11,8 @@ type ShowcaseMedia = {
   alt_fa: string | null;
   alt_en: string | null;
   license_status: string;
+  source_name?: string | null;
+  source_url?: string | null;
   sort_order?: number;
 };
 
@@ -28,11 +31,15 @@ const cardClasses = ["hero-model-phone", "hero-model-samsung", "hero-model-nothi
 function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; index: number; isFa: boolean }) {
   const cardRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({ target: cardRef, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [18, -34, 18]);
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [1, 1, 1] : [0.86, 1.18, 0.86]);
   const z = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [0, 72, 0]);
-  const image = product.media?.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status));
+  const image = product.media?.filter((item) => item.media_type === "image" && (
+    item.license_status === "approved" ||
+    (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
+  ) && !item.source_name?.startsWith("Sketchfab")).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
   if (!image) return null;
 
   const name = isFa ? product.name_fa : product.name_en;
@@ -52,8 +59,14 @@ function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; i
     >
       <div className="hero-model-image">
         <Image
-          src={image.media_url}
+          src={cutoutSrc ?? image.media_url}
           alt={name}
+          crossOrigin="anonymous"
+          onLoad={(event) => {
+            if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
+            const cutout = removeNearWhiteBackground(event.currentTarget);
+            if (cutout) setCutoutSrc(cutout);
+          }}
           width={1000}
           height={780}
           unoptimized
@@ -70,7 +83,10 @@ function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; i
 
 export default function HeroScene({ products, isFa }: { products: ShowcaseProduct[]; isFa: boolean }) {
   const imageProducts = products.filter((product) =>
-    product.media?.some((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)),
+    product.media?.some((item) => item.media_type === "image" && (
+      item.license_status === "approved" ||
+      (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
+    ) && !item.source_name?.startsWith("Sketchfab")),
   );
   const phones = imageProducts.filter((product) =>
     /smartphones|phone|mobile|موبایل|گوشی/i.test(

@@ -1082,3 +1082,254 @@ button { font: inherit; }
   max-width: 50%;
   max-height: 50%;
 }
+
+
+/* Pixelva 3D catalog atmosphere: dark, blurred ambient depth with floating tech artifacts. */
+.catalog-section {
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(101,78,190,.11), transparent 34%),
+    radial-gradient(ellipse at 12% 66%, rgba(45,154,158,.075), transparent 30%);
+}
+.catalog-tech-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1000px;
+}
+.catalog-tech-atmosphere::before,
+.catalog-tech-atmosphere::after {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: .22;
+}
+.catalog-tech-atmosphere::before {
+  top: 9%;
+  inset-inline-end: -140px;
+  background: radial-gradient(circle, rgba(132,105,245,.5), transparent 68%);
+}
+.catalog-tech-atmosphere::after {
+  top: 55%;
+  inset-inline-start: -160px;
+  background: radial-gradient(circle, rgba(62,190,185,.32), transparent 68%);
+}
+.catalog-section > :not(.catalog-tech-atmosphere) {
+  position: relative;
+  z-index: 1;
+}
+.tech-object {
+  position: absolute;
+  display: block;
+  color: rgba(195,183,255,.55);
+  border: 1px solid rgba(192,177,255,.2);
+  background: linear-gradient(145deg, rgba(163,143,255,.09), rgba(255,255,255,.012));
+  box-shadow: 0 18px 55px rgba(0,0,0,.14), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(8px);
+  transform-style: preserve-3d;
+  animation: pixelva-tech-drift 12s ease-in-out infinite;
+}
+.tech-object-chip {
+  top: 14%;
+  inset-inline-end: 7%;
+  width: 82px;
+  height: 82px;
+  border-radius: 19px;
+  display: grid;
+  place-items: center;
+  transform: rotate(22deg) rotateX(18deg);
+}
+.tech-object-chip::before,
+.tech-object-chip::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(173,155,255,.18);
+  border-radius: 11px;
+}
+.tech-object-chip::after {
+  inset: -7px 17px;
+  border-inline: 1px dashed rgba(173,155,255,.26);
+  border-block: 0;
+  border-radius: 0;
+}
+.tech-object-chip i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(194,181,255,.4);
+  border-radius: 6px;
+  background: radial-gradient(circle, rgba(160,139,255,.26), transparent 72%);
+}
+.tech-object-chip b {
+  position: absolute;
+  inset-inline-end: -17px;
+  bottom: -16px;
+  font: 8px "DM Sans", sans-serif;
+  letter-spacing: .18em;
+  color: rgba(205,195,255,.48);
+}
+.tech-object-lens {
+  top: 47%;
+  inset-inline-start: 4%;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(125,215,220,.12), rgba(20,25,38,.05) 42%, transparent 66%);
+  box-shadow: inset 0 0 0 10px rgba(160,144,230,.025), 0 0 40px rgba(97,177,188,.08);
+  animation-delay: -3s;
+}
+.tech-object-lens::before,
+.tech-object-lens::after {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border: 1px solid rgba(111,213,210,.19);
+  border-radius: 50%;
+}
+.tech-object-lens::after {
+  inset: 31px;
+  border-color: rgba(190,174,255,.2);
+}
+.tech-object-wave {
+  top: 76%;
+  inset-inline-end: 17%;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font: 36px/1 "DM Sans", sans-serif;
+  transform: rotate(-18deg);
+  animation-delay: -6s;
+}
+.tech-object-label {
+  top: 34%;
+  inset-inline-start: 17%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  font: 8px "DM Sans", sans-serif;
+  letter-spacing: .2em;
+  color: rgba(163,220,218,.56);
+  animation-delay: -8s;
+}
+.tech-object-ring {
+  top: 8%;
+  inset-inline-start: 42%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  opacity: .45;
+  animation-delay: -4s;
+}
+@keyframes pixelva-tech-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -18px; rotate: 5deg; }
+}
+
+/* Product cutouts sit above a soft blurred stage instead of a white photo tile. */
+.product-visual,
+.product-visual-retailer {
+  background:
+    radial-gradient(ellipse at 50% 54%, rgba(130,105,225,.2), transparent 56%),
+    radial-gradient(ellipse at 82% 18%, rgba(70,174,181,.1), transparent 40%),
+    linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.008)),
+    #08090d !important;
+  border: 1px solid rgba(192,177,255,.1);
+  box-shadow: inset 0 0 44px rgba(112,91,184,.045);
+  isolation: isolate;
+}
+.product-visual-retailer {
+  border-color: rgba(192,177,255,.12);
+}
+.product-visual-retailer::before {
+  content: "";
+  position: absolute;
+  inset: 13% 17%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(155,132,255,.18), rgba(77,186,188,.07) 42%, transparent 72%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+.product-visual .product-artwork-track { z-index: 2; }
+.product-visual .product-artwork-retailer {
+  mix-blend-mode: multiply;
+  filter: brightness(1.48) contrast(1.1) saturate(1.08) drop-shadow(0 34px 28px rgba(0,0,0,.62));
+}
+.product-visual .product-artwork-transparent {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 34px 30px rgba(0,0,0,.48));
+}
+
+/* Detail gallery: the white source canvas is removed when CORS permits; fallback blends into this blurred stage. */
+.detail-gallery-stage {
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(192,177,255,.16);
+  background:
+    radial-gradient(ellipse at 50% 56%, rgba(132,106,228,.2), transparent 58%),
+    radial-gradient(ellipse at 82% 16%, rgba(57,171,174,.09), transparent 42%),
+    linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.006)),
+    #08090d !important;
+}
+.detail-gallery-stage::before,
+.detail-gallery-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(42px);
+  pointer-events: none;
+}
+.detail-gallery-stage::before {
+  top: 8%;
+  inset-inline-start: 12%;
+  background: rgba(135,111,230,.13);
+}
+.detail-gallery-stage::after {
+  bottom: 4%;
+  inset-inline-end: 10%;
+  background: rgba(55,177,176,.09);
+}
+.detail-gallery-image { z-index: 1; }
+.detail-gallery-image img:not(.detail-gallery-cutout) {
+  mix-blend-mode: multiply;
+  filter: brightness(1.45) contrast(1.12) saturate(1.08) drop-shadow(0 30px 28px rgba(0,0,0,.58));
+}
+.detail-gallery-image img.detail-gallery-cutout {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 34px 32px rgba(0,0,0,.5));
+}
+.detail-product-preview {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(132,106,228,.18), transparent 62%),
+    #08090d;
+}
+.detail-product-preview img {
+  mix-blend-mode: multiply;
+  filter: brightness(1.45) contrast(1.12) drop-shadow(0 30px 28px rgba(0,0,0,.58));
+}
+.detail-product-preview img.detail-gallery-cutout {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 34px 32px rgba(0,0,0,.5));
+}
+
+@media (max-width: 640px) {
+  .catalog-tech-atmosphere { opacity: .62; }
+  .tech-object-chip { width: 58px; height: 58px; inset-inline-end: -8px; }
+  .tech-object-lens { width: 74px; height: 74px; inset-inline-start: -12px; }
+  .tech-object-label { font-size: 7px; inset-inline-start: 6%; }
+  .tech-object-wave { width: 40px; height: 40px; font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-object { animation: none; }
+}
