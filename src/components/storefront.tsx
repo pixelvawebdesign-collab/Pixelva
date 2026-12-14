@@ -313,7 +313,7 @@ export default function Storefront() {
                         {media ? (
                           <ProductArtwork
                             src={media.media_url}
-                            alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)}
+                            alt={isFa ? product.name_fa : product.name_en}
                             priority={groupIndex === 0 && index < 2}
                           />
                         ) : (
