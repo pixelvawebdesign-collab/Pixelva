@@ -90,7 +90,7 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
   const move = (delta: number) => setActiveIndex((current) => (current + delta + images.length) % images.length);
   if (!activeImage) return null;
   const label = isFa ? (activeImage.alt_fa ?? title) : (activeImage.alt_en ?? title);
-  const sourceLabel = activeImage.source_name?.replace("Retailer gallery: ", "") ?? (isFa ? "فروشگاه" : "Retailer");
+  const sourceLabel = activeImage.source_name?.replace(/^(Retailer|Manufacturer) gallery: /, "") ?? (isFa ? "فروشگاه" : "Retailer");
 
   return (
     <div className="detail-product-gallery" aria-label={isFa ? "گالری تصاویر محصول" : "Product image gallery"}>
