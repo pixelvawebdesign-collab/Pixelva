@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import SketchfabProductViewer, { type ProductAngleShot } from "@/components/sketchfab-product-viewer";
+import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
 type Media = {
+  id: string;
   media_type: string;
   media_url: string;
   alt_fa: string | null;
@@ -57,7 +58,7 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function ThreeDStage({ product, model, image, isFa, title, onShotsChange }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string; onShotsChange: (shots: ProductAngleShot[]) => void }) {
+function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
   const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
   if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی مجاز ثبت نشده است." : "No licensed 3D model has been registered for this product yet."}</div>;
 
@@ -67,7 +68,7 @@ function ThreeDStage({ product, model, image, isFa, title, onShotsChange }: { pr
         <div><span className="detail-kicker">PIXELVA / 3D LAB</span><h2>{isFa ? "از تمام زوایا کشفش کن" : "Explore from every angle"}</h2></div>
         <span className={exact ? "model-match exact" : "model-match reference"}>{product.slug === "apple-iphone-18" ? (isFa ? "مدل مفهومی" : "Concept model") : exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
       </div>
-      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} allowSnapshots={Boolean(model.license_url?.includes("creativecommons.org/licenses/by/4.0/") && model.license_status === "attribution_required")} isFa={isFa} onShotsChange={onShotsChange} />
+      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} isFa={isFa} />
       <div className="detail-attribution">
         <div><strong>{isFa ? "سازنده و مجوز مدل" : "Model creator & license"}</strong><span>{model.source_name ?? "Sketchfab creator"}</span></div>
         {model.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "صفحه اصلی مدل" : "Model source"} ↗</a>}
@@ -79,12 +80,14 @@ function ThreeDStage({ product, model, image, isFa, title, onShotsChange }: { pr
   );
 }
 
-function ProductImageGallery({ shots, title, isFa }: { shots: ProductAngleShot[]; title: string; isFa: boolean }) {
+function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: string; isFa: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
-  const activeShot = shots[activeIndex] ?? shots[0];
-  const move = (delta: number) => setActiveIndex((current) => (current + delta + shots.length) % shots.length);
-  if (!activeShot) return null;
+  const activeImage = images[activeIndex] ?? images[0];
+  const move = (delta: number) => setActiveIndex((current) => (current + delta + images.length) % images.length);
+  if (!activeImage) return null;
+  const label = isFa ? (activeImage.alt_fa ?? title) : (activeImage.alt_en ?? title);
+  const sourceLabel = activeImage.source_name?.replace("Retailer gallery: ", "") ?? (isFa ? "فروشگاه" : "Retailer");
 
   return (
     <div className="detail-product-gallery" aria-label={isFa ? "گالری تصاویر محصول" : "Product image gallery"}>
@@ -100,18 +103,21 @@ function ProductImageGallery({ shots, title, isFa }: { shots: ProductAngleShot[]
           if (Math.abs(delta) > 42) move(delta > 0 ? -1 : 1);
         }}
       >
-        <motion.div key={activeShot.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
-          <Image src={activeShot.image} alt={title + " — " + (isFa ? activeShot.labelFa : activeShot.labelEn)} width={1200} height={900} unoptimized priority />
+        <motion.div key={activeImage.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
+          <Image src={activeImage.media_url} alt={label} width={1600} height={1200} unoptimized priority />
         </motion.div>
         <button type="button" className="detail-gallery-arrow previous" onClick={() => move(-1)} aria-label={isFa ? "تصویر قبلی" : "Previous image"}>‹</button>
         <button type="button" className="detail-gallery-arrow next" onClick={() => move(1)} aria-label={isFa ? "تصویر بعدی" : "Next image"}>›</button>
-        <span className="detail-gallery-count">{String(activeIndex + 1).padStart(2, "0")} / {String(shots.length).padStart(2, "0")}</span>
+        <span className="detail-gallery-count">{String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
       </div>
       <div className="detail-gallery-footer">
-        <strong>{isFa ? activeShot.labelFa : activeShot.labelEn}</strong>
-        <div className="detail-gallery-dots" role="group" aria-label={isFa ? "انتخاب زاویه" : "Choose angle"}>
-          {shots.map((shot, index) => (
-            <button key={shot.id} type="button" className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={isFa ? shot.labelFa : shot.labelEn} aria-pressed={index === activeIndex} />
+        <strong>{label}</strong>
+        <a className="detail-gallery-source" href={activeImage.source_url ?? "#"} target="_blank" rel="noreferrer">
+          {isFa ? `منبع تصویر: ${sourceLabel}` : `Image source: ${sourceLabel}`} ↗
+        </a>
+        <div className="detail-gallery-dots" role="group" aria-label={isFa ? "انتخاب تصویر" : "Choose image"}>
+          {images.map((image, index) => (
+            <button key={image.id} type="button" className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={isFa ? (image.alt_fa ?? `تصویر ${index+1}`) : (image.alt_en ?? `Image ${index+1}`)} aria-pressed={index === activeIndex} />
           ))}
         </div>
       </div>
@@ -121,9 +127,11 @@ function ProductImageGallery({ shots, title, isFa }: { shots: ProductAngleShot[]
 
 export default function ProductDetail({ product }: { product: Product }) {
   const [language, setLanguage] = useState<"fa" | "en">("fa");
-  const [angleShots, setAngleShots] = useState<ProductAngleShot[]>([]);
   const isFa = language === "fa";
-  const image = useMemo(() => product.media.find((item) => item.media_type === "image"), [product.media]);
+  const galleryImages = useMemo(() => product.media
+    .filter((item) => item.media_type === "image" && item.license_status === "pending" && item.source_name?.startsWith("Retailer gallery:") && Boolean(item.source_url))
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)), [product.media]);
+  const image = useMemo(() => galleryImages[0] ?? product.media.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)), [galleryImages, product.media]);
   const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d"), [product.media]);
   const specs = Object.entries(product.specifications ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
   const title = isFa ? product.name_fa : product.name_en;
@@ -153,11 +161,10 @@ export default function ProductDetail({ product }: { product: Product }) {
             {category && <span>{category}</span>}
             {product.model_code && <span>{isFa ? "کد مدل" : "Model"}: {product.model_code}</span>}
             {product.release_year && <span>{isFa ? "سال عرضه" : "Release"}: {product.release_year}</span>}
-            <span className={product.verification_status === "official_specs_verified" ? "detail-verified" : "detail-listed"}>{product.verification_status === "official_specs_verified" ? (isFa ? "مشخصات رسمی بررسی شده" : "Official specs verified") : product.verification_status === "official_listing_verified" ? (isFa ? "فهرست رسمی؛ بخشی از مشخصات نیازمند بررسی" : "Official listing; some specs need review") : (isFa ? "نیازمند بررسی" : "Needs review")}</span>
           </div>
         </div>
-        {angleShots.length >= 3 ? (
-          <ProductImageGallery shots={angleShots} title={title} isFa={isFa} />
+        {galleryImages.length >= 3 ? (
+          <ProductImageGallery images={galleryImages} title={title} isFa={isFa} />
         ) : image ? (
           <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
             <Image src={image.media_url} alt={title} width={1024} height={576} unoptimized priority />
@@ -168,7 +175,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         )}
       </section>
 
-      <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} onShotsChange={setAngleShots} />
+      <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} />
 
       <section className="detail-specs-section">
         <div className="detail-section-title"><span className="detail-kicker">01 / TECHNICAL SHEET</span><h2>{isFa ? "مشخصات فنی و جزئیات" : "Technical specifications"}</h2><p>{isFa ? "اطلاعات ثبت‌شده برای این محصول؛ مقادیر منطقه‌ای ممکن است متفاوت باشند." : "Catalogued product information; regional configurations may differ."}</p></div>
@@ -194,7 +201,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       <section className="detail-source-section">
         <div><span className="detail-kicker">03 / SOURCE & VERIFICATION</span><h2>{isFa ? "منابع و اعتبار اطلاعات" : "Sources & verification"}</h2></div>
         <div className="detail-source-card">
-          <p>{product.source_url ? (isFa ? "مشخصات ثبت‌شده از منبع رسمی محصول گردآوری شده‌اند. تصاویر و مدل سه‌بعدی، آثار مستقل سازندگان هستند و تصویر رسمی کارخانه محسوب نمی‌شوند." : "Recorded specifications are sourced from the official product page. Images and 3D models are independent creator works, not official manufacturer photography.") : (isFa ? "برای نسخه استاندارد iPhone 18 هنوز منبع رسمی مشخصات منتشر نشده است؛ این صفحه فقط پیش‌نمایش مفهومی را نمایش می‌دهد." : "No official specification source is available yet for the standard iPhone 18; this page is only a concept preview.")}</p>
+          <p>{product.source_url ? (isFa ? "منبع مشخصات در پیوند زیر آمده است. تصاویر گالری از صفحهٔ محصول فروشگاه‌ها دریافت شده‌اند و پیوند منبع هر تصویر زیر همان اسلاید نمایش داده می‌شود؛ مجوز بازنشر آن‌ها هنوز مستقلاً تأیید نشده است. مدل سه‌بعدی نیز اثر جداگانهٔ سازندهٔ آن است." : "The specification source is linked below. Gallery images are sourced from retailer product pages, with the source shown under each slide; image-reuse permission has not been independently confirmed. The 3D model is a separate creator asset.") : (isFa ? "برای نسخه استاندارد iPhone 18 هنوز منبع رسمی مشخصات منتشر نشده است؛ این صفحه فقط پیش‌نمایش مفهومی را نمایش می‌دهد." : "No official specification source is available yet for the standard iPhone 18; this page is only a concept preview.")}</p>
           {product.source_name && <span>{product.source_name}</span>}
           {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "مشاهده منبع مشخصات" : "Open specification source"} ↗</a>}
           {product.source_checked_at && <small>{isFa ? "آخرین بررسی منبع:" : "Source last checked:"} {new Date(product.source_checked_at).toLocaleString(isFa ? "fa-IR" : "en-GB")}</small>}
