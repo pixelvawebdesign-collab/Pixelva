@@ -4,14 +4,38 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 
 const models = [
-  { name: "iPhone 18 Pro Max", creator: "Pro Animator", image: "https://media.sketchfab.com/models/5e40716caa274a789de5b17798ee2e78/thumbnails/ab4a1355b66641cc9f58b13a3debd5c7/4c3b338555304d6f924a14be7b4366b7.jpeg", source: "https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78", className: "hero-model-phone" },
-  { name: "Samsung S26 Ultra", creator: "Sagar Modi", image: "https://media.sketchfab.com/models/7ff228963ea446f39f46a5541f71e352/thumbnails/17ad800a34124dab9940e70b84fabdfb/a7ec6b74adae4375a57095fcdeadefee.jpeg", source: "https://sketchfab.com/3d-models/samsung-s26-ultra-7ff228963ea446f39f46a5541f71e352", className: "hero-model-samsung" },
-  { name: "Nothing Phone 4a Pro", creator: "PikkmeStudios", image: "https://media.sketchfab.com/models/0a395ff04c48463fbbe2698332abb15d/thumbnails/c810dff71a7a4beaaba7b5932fb9bf51/3c0e945a30694b6a893611b8090f10fa.jpeg", source: "https://sketchfab.com/3d-models/nothing-phone-4a-pro-3d-model-0a395ff04c48463fbbe2698332abb15d", className: "hero-model-nothing" },
+  {
+    name: "iPhone 18",
+    badge: "CONCEPT PREVIEW",
+    creator: "Atif Animates",
+    license: "CC BY 4.0",
+    image: "https://media.sketchfab.com/models/9754f562824148f48da20a0b5b8afbde/thumbnails/45c2d7e0846149e3b407c3127405e675/27cfbfdfc84c4467be03f9b29a6785ed.jpeg",
+    source: "https://sketchfab.com/3d-models/iphone-18-9754f562824148f48da20a0b5b8afbde",
+    className: "hero-model-phone",
+  },
+  {
+    name: "iPhone 18 Pro",
+    badge: "EXACT-NAME MODEL",
+    creator: "UnknownOrigin",
+    license: "Free Standard",
+    image: "https://media.sketchfab.com/models/15c2b8a3f9eb439e82ab706debc076bd/thumbnails/dc888175583843c894bbf82d2ea566e7/814d45c61ecf411c851ddd47b6ef0bfd.jpeg",
+    source: "https://sketchfab.com/3d-models/apple-iphone-18-pro-burgundy-2026-15c2b8a3f9eb439e82ab706debc076bd",
+    className: "hero-model-samsung",
+  },
+  {
+    name: "iPhone 18 Pro Max",
+    badge: "EXACT-NAME MODEL",
+    creator: "Ranguel",
+    license: "CC BY 4.0",
+    image: "https://media.sketchfab.com/models/00c7189b1cb84cc79dc4d919400f3f03/thumbnails/4e9661c4a41d4498878cff2f7adcfb36/a88a2a12d1164425b2b06ec18341d8ee.jpeg",
+    source: "https://sketchfab.com/3d-models/iphone-18-pro-max-00c7189b1cb84cc79dc4d919400f3f03",
+    className: "hero-model-nothing",
+  },
 ];
 
 export default function HeroScene() {
   return (
-    <div className="hero-scene hero-real-model-scene" aria-label="Community-created real device 3D model previews">
+    <div className="hero-scene hero-real-model-scene" aria-label="iPhone 18 family 3D model previews">
       <div className="hero-model-halo halo-one" /><div className="hero-model-halo halo-two" />
       {models.map((model, index) => (
         <motion.article className={"hero-model-card " + model.className} key={model.name}
@@ -19,10 +43,10 @@ export default function HeroScene() {
           transition={{ duration: 7 + index * 1.4, repeat: Infinity, ease: "easeInOut", delay: index * 0.6 }}
           style={{ transformStyle: "preserve-3d" }}>
           <div className="hero-model-image"><Image src={model.image} alt={model.name + " 3D model preview"} width={1024} height={576} unoptimized priority={index === 0} /></div>
-          <div className="hero-model-label"><strong>{model.name}</strong><a href={model.source} target="_blank" rel="noreferrer">{model.creator} · CC BY 4.0 ↗</a></div>
+          <div className="hero-model-label"><strong>{model.name}</strong><span>{model.badge}</span><a href={model.source} target="_blank" rel="noreferrer">{model.creator} · {model.license} ↗</a></div>
         </motion.article>
       ))}
-      <span className="hero-model-note">COMMUNITY 3D RENDERS · ATTRIBUTED</span>
+      <span className="hero-model-note">COMMUNITY 3D MODELS · LICENSED / ATTRIBUTED</span>
     </div>
   );
 }
