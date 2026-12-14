@@ -234,7 +234,7 @@ export default function Storefront() {
       <header className="topbar">
         <a className="brand" href="#" aria-label="Pixelva home"><span className="brand-mark">P.</span><span>PIXELVA</span></a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#catalog">{t.products}</a><a href="#catalog">{t.brands}</a><a href="/orders">{t.orders}</a>
+          <a href="#catalog">{t.products}</a><a href="#catalog">{t.brands}</a><Link href="/orders">{t.orders}</Link>
         </nav>
         <div className="top-actions">
           <Link className="language-toggle cart-nav-link" href="/orders" aria-label={t.orders}>◷</Link>
