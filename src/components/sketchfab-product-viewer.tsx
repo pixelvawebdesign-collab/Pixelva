@@ -94,12 +94,14 @@ export default function SketchfabProductViewer({
   title,
   compact = false,
   allowSnapshots = false,
+  isFa = true,
 }: {
   modelUrl: string;
   previewUrl?: string | null;
   title: string;
   compact?: boolean;
   allowSnapshots?: boolean;
+  isFa?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -167,8 +169,19 @@ export default function SketchfabProductViewer({
     setReady(false);
     setPreparing(false);
     setShots([]);
+    setAngles([]);
     setFailed(false);
   }, [active]);
+
+  useEffect(() => {
+    setReady(false);
+    setPreparing(false);
+    setFailed(false);
+    setShots([]);
+    setAngles([]);
+    setSelectedAngle("front");
+    lastZoomRef.current = 1;
+  }, [modelUrl]);
 
   useEffect(() => {
     if (!active || !uid || !iframeRef.current) return;
@@ -315,7 +328,7 @@ export default function SketchfabProductViewer({
         <div className="card-3d-status">{ready ? "3D · LIVE MODEL" : failed ? "3D PREVIEW" : "3D MODEL LOADING"}</div>
       ) : (
         <>
-          <div className="gallery-viewer-status">{preparing ? "در حال آماده‌سازی نماهای محصول…" : ready ? "مدل سه‌بعدی آماده است · برای چرخاندن لمس کن" : "در حال بارگذاری مدل سه‌بعدی…"}</div>
+          <div className="gallery-viewer-status">{preparing ? (isFa ? "در حال آماده‌سازی نماهای محصول…" : "Preparing the product views…") : ready ? (isFa ? "مدل سه‌بعدی آماده است · برای چرخاندن لمس کن" : "3D model ready · drag to rotate") : (isFa ? "در حال بارگذاری مدل سه‌بعدی…" : "Loading 3D model…")}</div>
           {angles.length > 0 && (
             <div className={shots.length > 0 ? "model-angle-gallery" : "model-angle-gallery controls-only"} aria-label="Product views">
               {angles.map((angle) => {
@@ -323,14 +336,14 @@ export default function SketchfabProductViewer({
                 return (
                   <button key={angle.id} type="button" className={selectedAngle === angle.id ? "model-angle-thumb selected" : "model-angle-thumb"} onClick={() => chooseAngle(angle)}>
                     {shot ? <Image src={shot.image} alt={angle.labelFa} width={180} height={130} unoptimized /> : <span className="angle-symbol">{angle.id === "back" ? "↻" : angle.id === "left" ? "←" : angle.id === "right" ? "→" : angle.id === "three-quarter" ? "◩" : "◉"}</span>}
-                    <span>{angle.labelFa}</span>
+                    <span>{isFa ? angle.labelFa : angle.labelEn}</span>
                   </button>
                 );
               })}
             </div>
           )}
-          {ready && <button className="gallery-reload-button" type="button" onClick={resetViewer}>بارگذاری دوباره مدل</button>}
-          {failed && <p className="gallery-fallback-note">اتصال مستقیم نمایشگر در دسترس نبود؛ پیش‌نمایش جایگزین نشان داده می‌شود.</p>}
+          {ready && <button className="gallery-reload-button" type="button" onClick={resetViewer}>{isFa ? "بارگذاری دوباره مدل" : "Reload model"}</button>}
+          {failed && <p className="gallery-fallback-note">{isFa ? "اتصال مستقیم نمایشگر در دسترس نبود؛ پیش‌نمایش جایگزین نشان داده می‌شود." : "The interactive viewer could not connect; a fallback preview is shown."}</p>}
         </>
       )}
     </div>
