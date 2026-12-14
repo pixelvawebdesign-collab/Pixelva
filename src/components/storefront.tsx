@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { removeNearWhiteBackground } from "@/lib/product-cutout";
+import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -99,11 +99,12 @@ function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: {
   const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -70, 0, 8]);
   const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.14, 1.58, 1.14, 1.02]);
   const transparentRetailerPhoto = Boolean(cutoutSrc) || (retailerPhoto && src.includes("/transparent/"));
+  const proxiedSrc = getProductImageProxyUrl(src);
 
   return (
     <div ref={targetRef} className="product-artwork-track">
       <MotionImage
-        src={cutoutSrc ?? src}
+        src={cutoutSrc ?? proxiedSrc}
         alt={alt}
         crossOrigin="anonymous"
         onLoad={(event) => {
@@ -120,8 +121,8 @@ function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: {
           y,
           scale,
           ...(retailerPhoto || cutoutSrc ? {} : {
-            maskImage: `url("${src}")`,
-            WebkitMaskImage: `url("${src}")`,
+            maskImage: `url("${proxiedSrc}")`,
+            WebkitMaskImage: `url("${proxiedSrc}")`,
             maskMode: "luminance",
             maskSize: "contain",
             maskPosition: "center",
