@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { removeNearWhiteBackground } from "@/lib/product-cutout";
 import { motion } from "framer-motion";
 import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
@@ -82,8 +83,10 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
 
 function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: string; isFa: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const touchStartX = useRef<number | null>(null);
   const activeImage = images[activeIndex] ?? images[0];
+  useEffect(() => { setCutoutSrc(null); }, [activeImage?.id]);
   const move = (delta: number) => setActiveIndex((current) => (current + delta + images.length) % images.length);
   if (!activeImage) return null;
   const label = isFa ? (activeImage.alt_fa ?? title) : (activeImage.alt_en ?? title);
@@ -105,13 +108,19 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
       >
         <motion.div key={activeImage.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
           <Image
-            src={activeImage.media_url}
+            src={cutoutSrc ?? activeImage.media_url}
             alt={label}
+            crossOrigin="anonymous"
+            onLoad={(event) => {
+              if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
+              const cutout = removeNearWhiteBackground(event.currentTarget);
+              if (cutout) setCutoutSrc(cutout);
+            }}
             width={1600}
             height={1200}
             unoptimized
             priority
-            className={activeImage.media_url.includes("/transparent/") ? "detail-gallery-cutout" : undefined}
+            className={cutoutSrc || activeImage.media_url.includes("/transparent/") ? "detail-gallery-cutout" : undefined}
           />
         </motion.div>
         <button type="button" className="detail-gallery-arrow previous" onClick={() => move(-1)} aria-label={isFa ? "تصویر قبلی" : "Previous image"}>‹</button>
@@ -135,12 +144,14 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
 
 export default function ProductDetail({ product }: { product: Product }) {
   const [language, setLanguage] = useState<"fa" | "en">("fa");
+  const [heroCutoutSrc, setHeroCutoutSrc] = useState<string | null>(null);
   const isFa = language === "fa";
   const galleryImages = useMemo(() => product.media
-    .filter((item) => item.media_type === "image" && item.license_status === "pending" && item.source_name?.startsWith("Retailer gallery:") && Boolean(item.source_url))
+    .filter((item) => item.media_type === "image" && item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)), [product.media]);
   const image = useMemo(() => galleryImages[0] ?? product.media.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)), [galleryImages, product.media]);
-  const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d"), [product.media]);
+  useEffect(() => { setHeroCutoutSrc(null); }, [image?.id]);
+  const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d" && (item.alt_fa?.includes("منطبق") || item.alt_en?.includes("3D model match") || item.alt_en?.includes("Exact-name"))), [product.media]);
   const specs = Object.entries(product.specifications ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
   const title = isFa ? product.name_fa : product.name_en;
   const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
@@ -175,7 +186,21 @@ export default function ProductDetail({ product }: { product: Product }) {
           <ProductImageGallery images={galleryImages} title={title} isFa={isFa} />
         ) : image ? (
           <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
-            <Image src={image.media_url} alt={title} width={1024} height={576} unoptimized priority />
+            <Image
+              src={heroCutoutSrc ?? image.media_url}
+              alt={title}
+              width={1024}
+              height={576}
+              unoptimized
+              priority
+              crossOrigin="anonymous"
+              onLoad={(event) => {
+                if (heroCutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
+                const cutout = removeNearWhiteBackground(event.currentTarget);
+                if (cutout) setHeroCutoutSrc(cutout);
+              }}
+              className={heroCutoutSrc ? "detail-gallery-cutout" : undefined}
+            />
             <span>{isFa ? (model?.license_status === "approved" ? "پیش‌نمایش مجاز" : "تصویر محصول") : "Product image"}</span>
           </motion.div>
         ) : (
