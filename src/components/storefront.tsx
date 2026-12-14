@@ -6,7 +6,8 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import ProductModelViewer, { type DeviceKind } from "@/components/product-model-viewer";
+import type { DeviceKind } from "@/components/product-model-viewer";
+const ProductModelViewer = dynamic(() => import("@/components/product-model-viewer"), { ssr: false, loading: () => <div className="scene-loading" /> });
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -104,6 +105,13 @@ export default function Storefront() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [activeModel, setActiveModel] = useState<Product | null>(null);
+
+  useEffect(() => {
+    if (!activeModel) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setActiveModel(null); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [activeModel]);
   const t = labels[language];
   const isFa = language === "fa";
 
