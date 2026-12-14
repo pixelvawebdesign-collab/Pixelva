@@ -121,7 +121,7 @@ export default function AdminClient() {
   const products = dashboard.products;
   const orders = dashboard.orders;
   return <main className="admin-page" dir="rtl">
-    <header className="simple-top"><a className="brand" href="/"><span className="brand-mark">P.</span><span>PIXELVA</span></a><div className="admin-top-actions"><span>DEMO ADMIN</span><button onClick={rotateToken}>تعویض کلید مدیر</button><button onClick={() => { setAuthenticated(false); setDashboard(null); setToken(""); }}>خروج</button></div></header>
+    <header className="simple-top"><Link className="brand" href="/"><span className="brand-mark">P.</span><span>PIXELVA</span></Link><div className="admin-top-actions"><span>DEMO ADMIN</span><button onClick={rotateToken}>تعویض کلید مدیر</button><button onClick={() => { setAuthenticated(false); setDashboard(null); setToken(""); }}>خروج</button></div></header>
     <section className="admin-content">
       <div className="admin-heading"><div><div className="eyebrow"><span className="eyebrow-dot" />CONTROL ROOM</div><h1>مرکز مدیریت Pixelva</h1><p>مدیریت کاتالوگ، سفارش‌های آزمایشی و سلامت داده‌های قیمت.</p></div><button className="text-button" onClick={refresh}>↻ به‌روزرسانی داده‌ها</button></div>
       {error && <div className="admin-error">{error}</div>}{success && <div className="admin-success">{success}</div>}
