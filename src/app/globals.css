@@ -303,3 +303,26 @@ button { font: inherit; }
 .verification-state.verified { color: #299b76; }
 .verification-state.listed { color: #b58b3e; }
 .verification-state.pending { color: #c46c6c; }
+
+/* Stage 4: original media artwork and interactive product model viewer */
+.product-visual { isolation:isolate; }
+.product-visual .product-artwork { width:100%; height:100%; object-fit:contain; padding:0; display:block; }
+.artwork-caption { position:absolute; bottom:11px; inset-inline-start:12px; z-index:2; color:rgba(222,218,244,.65); font-size:9px; }
+.model-preview-button { position:absolute; bottom:10px; inset-inline-end:10px; z-index:3; display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 12px; border:1px solid rgba(198,180,255,.35); border-radius:8px; background:rgba(12,13,22,.78); backdrop-filter:blur(12px); color:#e7dfff; font:11px "Vazirmatn",sans-serif; cursor:pointer; transition:background .2s,border-color .2s,transform .2s; }
+.model-preview-button:hover { background:rgba(105,79,180,.78); border-color:#bca8ff; transform:translateY(-2px); }
+.model-preview-button span { font-size:16px; color:#b9a4ff; }
+.model-modal-backdrop { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:20px; background:rgba(3,4,9,.82); backdrop-filter:blur(14px); }
+.model-modal { width:min(760px,100%); overflow:hidden; border:1px solid rgba(190,171,255,.24); border-radius:20px; background:radial-gradient(ellipse at 50% 35%,rgba(108,83,187,.2),transparent 58%),#0c0d16; box-shadow:0 30px 110px rgba(0,0,0,.65); }
+.model-modal-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px 12px; }
+.model-modal-header .eyebrow { margin:0 0 5px; font-size:10px; }
+.model-modal-header h2 { margin:0; font-size:clamp(17px,3vw,24px); }
+.product-model-canvas { height:clamp(300px,52vh,470px); width:100%; }
+.product-model-canvas canvas { width:100%!important; height:100%!important; touch-action:pan-y; }
+.model-modal-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 18px; padding:14px 24px 20px; border-top:1px solid var(--line); color:#a29bb4; font-size:10px; }
+@media (max-width:640px) {
+ .model-modal-backdrop { padding:10px; }
+ .model-modal { border-radius:15px; }
+ .model-modal-header { padding:15px 16px 8px; }
+ .product-model-canvas { height:360px; }
+ .model-modal-footer { padding:12px 16px 16px; }
+}
