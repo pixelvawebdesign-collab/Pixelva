@@ -84,3 +84,8 @@ export function removeNearWhiteBackground(image: HTMLImageElement): string | nul
     return null;
   }
 }
+
+export function getProductImageProxyUrl(source: string): string {
+  if (!source || source.startsWith("/") || source.startsWith("data:")) return source;
+  return `/api/product-image?url=${encodeURIComponent(source)}`;
+}
