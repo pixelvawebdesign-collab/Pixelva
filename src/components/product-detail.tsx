@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
+import SketchfabProductViewer, { type ProductAngleShot } from "@/components/sketchfab-product-viewer";
 
 type Media = {
   media_type: string;
@@ -57,7 +57,7 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
+function ThreeDStage({ product, model, image, isFa, title, onShotsChange }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string; onShotsChange: (shots: ProductAngleShot[]) => void }) {
   const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
   if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی مجاز ثبت نشده است." : "No licensed 3D model has been registered for this product yet."}</div>;
 
@@ -67,7 +67,7 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
         <div><span className="detail-kicker">PIXELVA / 3D LAB</span><h2>{isFa ? "از تمام زوایا کشفش کن" : "Explore from every angle"}</h2></div>
         <span className={exact ? "model-match exact" : "model-match reference"}>{product.slug === "apple-iphone-18" ? (isFa ? "مدل مفهومی" : "Concept model") : exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
       </div>
-      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} allowSnapshots={Boolean(model.license_url?.includes("creativecommons.org/licenses/by/4.0/") && model.license_status === "attribution_required")} isFa={isFa} />
+      <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} allowSnapshots={Boolean(model.license_url?.includes("creativecommons.org/licenses/by/4.0/") && model.license_status === "attribution_required")} isFa={isFa} onShotsChange={onShotsChange} />
       <div className="detail-attribution">
         <div><strong>{isFa ? "سازنده و مجوز مدل" : "Model creator & license"}</strong><span>{model.source_name ?? "Sketchfab creator"}</span></div>
         {model.source_url && <a href={model.source_url} target="_blank" rel="noreferrer">{isFa ? "صفحه اصلی مدل" : "Model source"} ↗</a>}
@@ -79,8 +79,49 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
   );
 }
 
+function ProductImageGallery({ shots, title, isFa }: { shots: ProductAngleShot[]; title: string; isFa: boolean }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const activeShot = shots[activeIndex] ?? shots[0];
+  const move = (delta: number) => setActiveIndex((current) => (current + delta + shots.length) % shots.length);
+  if (!activeShot) return null;
+
+  return (
+    <div className="detail-product-gallery" aria-label={isFa ? "گالری تصاویر محصول" : "Product image gallery"}>
+      <div
+        className="detail-gallery-stage"
+        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => {
+          const start = touchStartX.current;
+          const end = event.changedTouches[0]?.clientX;
+          touchStartX.current = null;
+          if (start === null || end === undefined) return;
+          const delta = end - start;
+          if (Math.abs(delta) > 42) move(delta > 0 ? -1 : 1);
+        }}
+      >
+        <motion.div key={activeShot.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
+          <Image src={activeShot.image} alt={title + " — " + (isFa ? activeShot.labelFa : activeShot.labelEn)} width={1200} height={900} unoptimized priority />
+        </motion.div>
+        <button type="button" className="detail-gallery-arrow previous" onClick={() => move(-1)} aria-label={isFa ? "تصویر قبلی" : "Previous image"}>‹</button>
+        <button type="button" className="detail-gallery-arrow next" onClick={() => move(1)} aria-label={isFa ? "تصویر بعدی" : "Next image"}>›</button>
+        <span className="detail-gallery-count">{String(activeIndex + 1).padStart(2, "0")} / {String(shots.length).padStart(2, "0")}</span>
+      </div>
+      <div className="detail-gallery-footer">
+        <strong>{isFa ? activeShot.labelFa : activeShot.labelEn}</strong>
+        <div className="detail-gallery-dots" role="group" aria-label={isFa ? "انتخاب زاویه" : "Choose angle"}>
+          {shots.map((shot, index) => (
+            <button key={shot.id} type="button" className={index === activeIndex ? "active" : ""} onClick={() => setActiveIndex(index)} aria-label={isFa ? shot.labelFa : shot.labelEn} aria-pressed={index === activeIndex} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ProductDetail({ product }: { product: Product }) {
   const [language, setLanguage] = useState<"fa" | "en">("fa");
+  const [angleShots, setAngleShots] = useState<ProductAngleShot[]>([]);
   const isFa = language === "fa";
   const image = useMemo(() => product.media.find((item) => item.media_type === "image"), [product.media]);
   const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d"), [product.media]);
@@ -115,13 +156,19 @@ export default function ProductDetail({ product }: { product: Product }) {
             <span className={product.verification_status === "official_specs_verified" ? "detail-verified" : "detail-listed"}>{product.verification_status === "official_specs_verified" ? (isFa ? "مشخصات رسمی بررسی شده" : "Official specs verified") : product.verification_status === "official_listing_verified" ? (isFa ? "فهرست رسمی؛ بخشی از مشخصات نیازمند بررسی" : "Official listing; some specs need review") : (isFa ? "نیازمند بررسی" : "Needs review")}</span>
           </div>
         </div>
-        {image && <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
-          <Image src={image.media_url} alt={isFa ? (image.alt_fa ?? title) : (image.alt_en ?? title)} width={1024} height={576} unoptimized priority />
-          <span>{isFa ? "تصویر محصول" : "Product image"}</span>
-        </motion.div>}
+        {angleShots.length >= 3 ? (
+          <ProductImageGallery shots={angleShots} title={title} isFa={isFa} />
+        ) : image ? (
+          <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
+            <Image src={image.media_url} alt={title} width={1024} height={576} unoptimized priority />
+            <span>{isFa ? (model?.license_status === "approved" ? "پیش‌نمایش مجاز" : "تصویر محصول") : "Product image"}</span>
+          </motion.div>
+        ) : (
+          <div className="detail-preview-fallback">{isFa ? "برای این مدل، تصویر مستقلِ قابل استفاده ثبت نشده است؛ مدل سه‌بعدی و کنترل زاویه‌ها در پایین صفحه در دسترس است." : "No standalone image is available for this model; use the interactive 3D viewer and angle controls below."}</div>
+        )}
       </section>
 
-      <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} />
+      <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} onShotsChange={setAngleShots} />
 
       <section className="detail-specs-section">
         <div className="detail-section-title"><span className="detail-kicker">01 / TECHNICAL SHEET</span><h2>{isFa ? "مشخصات فنی و جزئیات" : "Technical specifications"}</h2><p>{isFa ? "اطلاعات ثبت‌شده برای این محصول؛ مقادیر منطقه‌ای ممکن است متفاوت باشند." : "Catalogued product information; regional configurations may differ."}</p></div>
