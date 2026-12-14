@@ -13,6 +13,7 @@ type ViewerApi = {
   getCameraLookAt(callback: (error: unknown, camera: Camera) => void): void;
   setCameraLookAt(position: number[], target: number[], duration?: number, callback?: (error: unknown) => void): void;
   getScreenShot(width: number, height: number, mimeType: string, callback: (error: unknown, image: string) => void): void;
+  setUserInteraction(enable: boolean, callback?: (error: unknown) => void): void;
 };
 type SketchfabClient = {
   init(uid: string, options: {
@@ -92,11 +93,13 @@ export default function SketchfabProductViewer({
   previewUrl,
   title,
   compact = false,
+  allowSnapshots = false,
 }: {
   modelUrl: string;
   previewUrl?: string | null;
   title: string;
   compact?: boolean;
+  allowSnapshots?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -109,6 +112,7 @@ export default function SketchfabProductViewer({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [shots, setShots] = useState<Shot[]>([]);
+  const [angles, setAngles] = useState<Angle[]>([]);
   const [selectedAngle, setSelectedAngle] = useState("front");
   const [preparing, setPreparing] = useState(false);
   const [viewerKey, setViewerKey] = useState(0);
@@ -129,7 +133,14 @@ export default function SketchfabProductViewer({
   const captureAngles = useCallback(async (api: ViewerApi, camera: Camera, isCurrent: () => boolean) => {
     const views = makeAngles(camera);
     anglesRef.current = views;
+    setAngles(views);
+    if (!allowSnapshots) {
+      setSelectedAngle("front");
+      setPreparing(false);
+      return;
+    }
     setPreparing(true);
+    api.setUserInteraction(false);
     const captured: Shot[] = [];
     for (const view of views) {
       if (!isCurrent()) return;
@@ -146,9 +157,10 @@ export default function SketchfabProductViewer({
     }
     if (!isCurrent()) return;
     api.setCameraLookAt(views[0].position, views[0].target, 0.4);
+    api.setUserInteraction(true);
     setSelectedAngle("front");
     setPreparing(false);
-  }, []);
+  }, [allowSnapshots]);
 
   useEffect(() => {
     if (active) return;
@@ -304,14 +316,17 @@ export default function SketchfabProductViewer({
       ) : (
         <>
           <div className="gallery-viewer-status">{preparing ? "در حال آماده‌سازی نماهای محصول…" : ready ? "مدل سه‌بعدی آماده است · برای چرخاندن لمس کن" : "در حال بارگذاری مدل سه‌بعدی…"}</div>
-          {shots.length > 0 && (
-            <div className="model-angle-gallery" aria-label="Product views">
-              {shots.map((shot) => (
-                <button key={shot.id} type="button" className={selectedAngle === shot.id ? "model-angle-thumb selected" : "model-angle-thumb"} onClick={() => chooseAngle(shot)}>
-                  <Image src={shot.image} alt={shot.labelFa} width={180} height={130} unoptimized />
-                  <span>{shot.labelFa}</span>
-                </button>
-              ))}
+          {angles.length > 0 && (
+            <div className={shots.length > 0 ? "model-angle-gallery" : "model-angle-gallery controls-only"} aria-label="Product views">
+              {angles.map((angle) => {
+                const shot = shots.find((item) => item.id === angle.id);
+                return (
+                  <button key={angle.id} type="button" className={selectedAngle === angle.id ? "model-angle-thumb selected" : "model-angle-thumb"} onClick={() => chooseAngle(angle)}>
+                    {shot ? <Image src={shot.image} alt={angle.labelFa} width={180} height={130} unoptimized /> : <span className="angle-symbol">{angle.id === "back" ? "↻" : angle.id === "left" ? "←" : angle.id === "right" ? "→" : angle.id === "three-quarter" ? "◩" : "◉"}</span>}
+                    <span>{angle.labelFa}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
           {ready && <button className="gallery-reload-button" type="button" onClick={resetViewer}>بارگذاری دوباره مدل</button>}
