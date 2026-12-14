@@ -90,23 +90,38 @@ function formatDate(value: string, language: "fa" | "en") {
 
 const MotionImage = motion.create(Image);
 
-function ProductArtwork({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: { src: string; alt: string; priority?: boolean; retailerPhoto?: boolean }) {
   const targetRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 0.5, 1], [20, -30, 20]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.86, 1.16, 0.86]);
+  // The frame stays still; only the already visually separated foreground image is transformed.
+  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -58, 0, 8]);
+  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.12, 1.46, 1.12, 1.02]);
 
   return (
     <div ref={targetRef} className="product-artwork-track">
       <MotionImage
         src={src}
         alt={alt}
-        width={1000}
-        height={780}
+        width={1200}
+        height={900}
         unoptimized
         priority={priority}
-        className="product-artwork"
-        style={{ y, scale }}
+        className={retailerPhoto ? "product-artwork product-artwork-retailer" : "product-artwork product-artwork-luminance-cutout"}
+        style={{
+          y,
+          scale,
+          ...(retailerPhoto ? {} : {
+            maskImage: `url("${src}")`,
+            WebkitMaskImage: `url("${src}")`,
+            maskMode: "luminance",
+            maskSize: "contain",
+            maskPosition: "center",
+            maskRepeat: "no-repeat",
+            WebkitMaskSize: "contain",
+            WebkitMaskPosition: "center",
+            WebkitMaskRepeat: "no-repeat",
+          }),
+        }}
       />
     </div>
   );
@@ -310,7 +325,10 @@ export default function Storefront() {
                   {group.products.map((product, index) => {
                     const offer = getOffer(product.id);
                     const media = product.media
-                      ?.filter((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status))
+                      ?.filter((item) => item.media_type === "image" && (
+                        ["approved", "attribution_required"].includes(item.license_status) ||
+                        (item.license_status === "pending" && item.source_name?.startsWith("Retailer gallery:") && Boolean(item.source_url))
+                      ))
                       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
                     const isDemo = offer?.source?.market === "DEMO";
                     const selected = compareIds.includes(product.id);
@@ -318,12 +336,13 @@ export default function Storefront() {
                       initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
                       viewport={{ once: true, amount: 0.12 }}
                       transition={{ duration: 0.42, delay: Math.min(index * .025, .14) }}>
-                      <div className="product-visual">
+                      <div className={media?.source_name?.startsWith("Retailer gallery:") ? "product-visual product-visual-retailer" : "product-visual"}>
                         {media ? (
                           <ProductArtwork
                             src={media.media_url}
                             alt={isFa ? product.name_fa : product.name_en}
                             priority={groupIndex === 0 && index < 2}
+                            retailerPhoto={Boolean(media.source_name?.startsWith("Retailer gallery:"))}
                           />
                         ) : (
                           <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>
@@ -337,13 +356,6 @@ export default function Storefront() {
                         <h3>{isFa ? product.name_fa : product.name_en}</h3>
                         <p className="product-description">{isFa ? product.description_fa : product.description_en}</p>
                       </Link>
-                      <div className="product-verification-line">
-                        <span className={product.verification_status === "official_specs_verified" ? "verification-state verified" : product.verification_status === "official_listing_verified" ? "verification-state listed" : "verification-state pending"}>
-                          {isFa ? (product.verification_status === "official_specs_verified" ? "مشخصات رسمی بررسی‌شده" : product.verification_status === "official_listing_verified" ? "فهرست رسمی؛ مشخصات ناقص" : "نیازمند بررسی") : (product.verification_status === "official_specs_verified" ? "Official specs verified" : product.verification_status === "official_listing_verified" ? "Official listing; specs partial" : "Needs review")}
-                        </span>
-                        {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "منبع رسمی مشخصات" : "Official specs source"} ↗</a>}
-                        {product.source_checked_at && <span>{isFa ? "بررسی:" : "Checked:"} {formatDate(product.source_checked_at, language)}</span>}
-                      </div>
                       <div className="product-price-row">{offer ? <strong>{money(Number(offer.price), offer.currency, language)}</strong> : <strong className="muted-price">{t.noPrice}</strong>}<span>{offer ? (offer.availability === "in_stock" ? t.available : offer.availability) : "—"}</span></div>
                       {offer && <div className="price-source-line">{t.source}: {offer.source?.name ?? "—"} · {t.updated}: {formatDate(offer.observed_at, language)}</div>}
                       <div className="product-actions"><button className="add-button" disabled={!offer} onClick={() => addToCart(product)}>{t.add}<span>＋</span></button><button className={selected ? "compare-button selected" : "compare-button"} onClick={() => toggleCompare(product.id)} disabled={!selected && compareIds.length >= 3}>{selected ? t.comparing : t.compare}</button></div>

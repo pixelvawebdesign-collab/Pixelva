@@ -993,3 +993,72 @@ button { font: inherit; }
   .detail-gallery-image { inset: 5% 7%; }
   .detail-gallery-arrow { width: 34px; height: 34px; }
 }
+
+
+/* Pixelva: isolate the product silhouette visually while keeping the card frame stationary. */
+.product-visual {
+  height: 268px;
+  overflow: visible !important;
+  background: radial-gradient(ellipse at 50% 52%,rgba(133,108,235,.16),rgba(10,11,18,.05) 62%,transparent 84%);
+}
+.product-artwork-track {
+  inset: -14px -12px 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.product-visual .product-artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+  filter: drop-shadow(0 36px 32px rgba(0,0,0,.62));
+  mix-blend-mode: normal;
+  transform-origin: center 54%;
+}
+.product-visual .product-artwork-luminance-cutout {
+  mask-mode: luminance;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+}
+.product-visual-retailer {
+  background: #f4f4f6;
+  border: 1px solid rgba(255,255,255,.52);
+  box-shadow: inset 0 0 0 1px rgba(10,10,20,.035);
+}
+.product-visual-retailer:before { display:none; }
+.product-visual .product-artwork-retailer {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 28px 25px rgba(0,0,0,.28));
+}
+.detail-gallery-stage {
+  min-height: 440px;
+  aspect-ratio: 1.36;
+  background: #f4f4f6;
+  border-color: rgba(255,255,255,.55);
+}
+.detail-gallery-image { inset: 1% 3%; }
+.detail-gallery-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 26px 26px rgba(0,0,0,.28));
+}
+.detail-gallery-footer { flex-wrap: wrap; }
+.detail-gallery-source {
+  color: #b7a5ff;
+  font-size: 9px;
+  text-decoration: none;
+}
+.detail-gallery-source:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .product-visual { height: 246px; }
+  .product-artwork-track { inset: -10px -8px 0; }
+  .detail-gallery-stage { min-height: 340px; aspect-ratio: 1.02; }
+  .detail-gallery-image { inset: 1% 2%; }
+}
