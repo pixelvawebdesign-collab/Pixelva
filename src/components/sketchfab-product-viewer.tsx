@@ -143,7 +143,7 @@ export default function SketchfabProductViewer({
     }
     setPreparing(true);
     api.setUserInteraction(false);
-    const captured: Shot[] = [];
+    const captured: Array<Angle & { image: string }> = [];
     for (const view of views) {
       if (!isCurrent()) return;
       api.setCameraLookAt(view.position, view.target, 0.35);
@@ -238,7 +238,7 @@ export default function SketchfabProductViewer({
       anglesRef.current = [];
       iframe.src = "about:blank";
     };
-  }, [active, uid, modelUrl, compact, captureAngles, viewerKey]);
+  }, [active, uid, modelUrl, compact, allowSnapshots, captureAngles, viewerKey]);
 
   useEffect(() => {
     if (!compact || !active || !ready || !hostRef.current) return;
