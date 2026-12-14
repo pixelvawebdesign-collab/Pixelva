@@ -71,19 +71,13 @@ The demo storefront includes a responsive bilingual catalog, RTL/LTR switching, 
 - Accessory taxonomy includes cases, screen protection, chargers, cables, power banks, wireless charging, audio, stands, car accessories, hubs, styluses, keyboards, watch bands/chargers, storage, controllers, care and connectivity accessories.
 
 
-## Stage 4 — Original media and interactive 3D
+## Stage 4/5 — Licensed 3D media and immersive product pages
 
-- Eight original Pixelva SVG category illustrations live in `public/media/devices` and are referenced by `product_media` records. They are generic category artwork, not official manufacturer photography or exact product renders.
-- Product cards include an interactive 3D viewer powered by React Three Fiber / Three.js. Models are procedural category-level geometry for smartphones, tablets, watches, audio, chargers, keyboards, styluses and accessories; users can drag to rotate. They are not manufacturer CAD/GLB scans.
-- The hero scene now features a floating device composition instead of an abstract orb.
-- Each media record includes source, asset URL, license URL, attribution and an approved status for original project-created artwork. Third-party assets must remain pending until their exact license and permissions are checked.
-- Manufacturer photography is intentionally not copied from product pages. Obtain permission or use partner-approved asset kits before replacing these original illustrations with official product photography.
-
-
-## Stage 4 — Original media and interactive 3D
-
-- Eight original Pixelva SVG category illustrations live in public/media/devices and are referenced by product_media records. They are generic category artwork, not official manufacturer photography or exact product renders.
-- Product cards include an interactive 3D viewer powered by React Three Fiber / Three.js. Models are procedural category-level geometry for smartphones, tablets, watches, audio, chargers, keyboards, styluses and accessories; users can drag to rotate. They are not manufacturer CAD/GLB scans.
-- The hero scene features a floating device composition.
-- Each media record includes source, asset URL, license URL, attribution and an approved status for original project-created artwork. Third-party assets must remain pending until their exact license and permissions are checked.
-- Manufacturer photography is intentionally not copied from product pages. Obtain permission or use partner-approved asset kits before replacing these original illustrations with official product photography.
+- The former eight generic Pixelva SVG category illustrations have been removed from the live catalog and deleted from the repository.
+- All 29 published products now have a product-specific media record for a model preview image and an interactive 3D embed. The preview renders and model pages are sourced from community-created Sketchfab assets selected under CC BY 4.0, with the artist attribution and license URL stored in `product_media`.
+- Three exact-name model matches are currently available: iPhone 18 Pro Max, Samsung Galaxy S26 Ultra and Nothing Phone 4a Pro. Other products use clearly labeled prior-generation, same-family or category-reference models; these are not represented as exact SKU models.
+- Product cards are grouped under their actual database category. The product image and information link to `/products/[slug]`, which displays the product description, technical specification object, model code, variants, official specification source, verification date and model attribution.
+- The product detail page embeds the 3D model viewer and applies scroll-linked perspective, depth, scale and vertical motion. On the catalog, model preview cards use scroll-linked depth and hover motion; the hero uses a floating composition of credited model renders.
+- Sketchfab's public viewer is embedded remotely. The CC BY assets are marked downloadable by their creators, but the platform's archive download flow requires a signed-in Sketchfab account. The GLB archives have not been fetched into the Pixelva repository; no authentication or download restriction was bypassed.
+- Official manufacturer photography is not copied from product pages. The model previews are independent artist-created 3D renders, not official product photos, CAD files or manufacturer scans.
+- The catalog remains a demo. There are currently no live market-price offers, real checkout, payment or shipment.
