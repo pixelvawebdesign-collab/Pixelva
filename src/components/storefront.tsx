@@ -291,7 +291,8 @@ export default function Storefront() {
                     const model = product.media?.find((item) => item.media_type === "model_3d" && ["approved", "attribution_required"].includes(item.license_status));
                     const isDemo = offer?.source?.market === "DEMO";
                     const selected = compareIds.includes(product.id);
-                    const exactModel = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match"));
+                    const exactModel = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
+                    const conceptModel = Boolean(model?.alt_fa?.includes("مفهومی") || model?.alt_en?.includes("concept"));
                     const modelUrl = model?.media_url ?? "";
                     return <motion.article className="product-card" key={product.id}
                       initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
@@ -300,7 +301,7 @@ export default function Storefront() {
                       <div className="product-visual">
                         {modelUrl ? <SketchfabProductViewer modelUrl={modelUrl} previewUrl={media?.media_url} title={isFa ? product.name_fa : product.name_en} compact /> : media ? <Image className="product-artwork" src={media.media_url} alt={isFa ? (media.alt_fa ?? product.name_fa) : (media.alt_en ?? product.name_en)} width={1024} height={576} unoptimized /> : <div className={"device-placeholder device-" + (product.category?.slug ?? "default")}><div className="device-glass" /><span>PIXELVA</span></div>}
                         <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
-                        <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
+                        <span className={exactModel ? "model-source-badge exact" : "model-source-badge"}>{model ? (conceptModel ? (isFa ? "مدل مفهومی پیش از عرضه" : "Pre-release concept") : exactModel ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع سه‌بعدی" : "3D reference model")) : (isFa ? "مدل سه‌بعدی در انتظار" : "3D model pending")}</span>
                         <Link className="product-open-link" href={"/products/" + encodeURIComponent(product.slug)}>{isFa ? "مشاهده جزئیات" : "Explore product"} <b>↗</b></Link>
                         {isDemo && <span className="demo-price-badge">{t.demoPrice}</span>}
                       </div>
