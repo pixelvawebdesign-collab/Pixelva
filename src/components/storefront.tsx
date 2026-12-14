@@ -96,8 +96,8 @@ function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: {
   const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
   // Keep the frame still. Coolblue transparent PNG/AVIF assets let only the device silhouette move.
-  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [8, 0, -70, 0, 8]);
-  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.02, 1.14, 1.58, 1.14, 1.02]);
+  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [9.6, 0, -84, 0, 9.6]);
+  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.224, 1.368, 1.896, 1.368, 1.224]);
   const transparentRetailerPhoto = Boolean(cutoutSrc) || (retailerPhoto && src.includes("/transparent/"));
   const proxiedSrc = getProductImageProxyUrl(src);
 
