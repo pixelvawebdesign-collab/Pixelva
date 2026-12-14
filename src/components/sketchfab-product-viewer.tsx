@@ -151,6 +151,14 @@ export default function SketchfabProductViewer({
   }, []);
 
   useEffect(() => {
+    if (active) return;
+    setReady(false);
+    setPreparing(false);
+    setShots([]);
+    setFailed(false);
+  }, [active]);
+
+  useEffect(() => {
     if (!active || !uid || !iframeRef.current) return;
     let disposed = false;
     let api: ViewerApi | null = null;
@@ -199,9 +207,6 @@ export default function SketchfabProductViewer({
     void initialize();
     return () => {
       disposed = true;
-      setReady(false);
-      setPreparing(false);
-      setShots([]);
       apiRef.current = null;
       baseCameraRef.current = null;
       anglesRef.current = [];
@@ -284,6 +289,7 @@ export default function SketchfabProductViewer({
       {(!active || !ready || failed) && previewUrl && (
         <Image className="sketchfab-preview-fallback" src={previewUrl} alt={title + " 3D model preview"} width={1024} height={576} unoptimized />
       )}
+      {(!ready || !active) && !previewUrl && <div className={compact ? "card-3d-placeholder" : "gallery-3d-placeholder"}>{compact ? "3D / LIVE MODEL" : "در حال بارگذاری مدل سه‌بعدی…"}</div>}
       {active && <iframe
         key={viewerKey}
         ref={iframeRef}
