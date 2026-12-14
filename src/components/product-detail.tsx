@@ -102,7 +102,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
       </header>
 
-      <section className="detail-hero">
+      <section className={image ? "detail-hero" : "detail-hero detail-hero-no-image"}>
         <div className="detail-hero-copy">
           <div className="detail-breadcrumb"><Link href="/">{isFa ? "فروشگاه" : "Store"}</Link><span>/</span><span>{category}</span></div>
           <span className="detail-kicker">{brand?.toUpperCase()} / PRODUCT FILE</span>
@@ -115,10 +115,10 @@ export default function ProductDetail({ product }: { product: Product }) {
             <span className={product.verification_status === "official_specs_verified" ? "detail-verified" : "detail-listed"}>{product.verification_status === "official_specs_verified" ? (isFa ? "مشخصات رسمی بررسی شده" : "Official specs verified") : product.verification_status === "official_listing_verified" ? (isFa ? "فهرست رسمی؛ بخشی از مشخصات نیازمند بررسی" : "Official listing; some specs need review") : (isFa ? "نیازمند بررسی" : "Needs review")}</span>
           </div>
         </div>
-        <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
-          {image ? <Image src={image.media_url} alt={isFa ? (image.alt_fa ?? title) : (image.alt_en ?? title)} width={1024} height={576} unoptimized priority /> : <div className="detail-preview-fallback">PIXELVA / 3D</div>}
+        {image && <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
+          <Image src={image.media_url} alt={isFa ? (image.alt_fa ?? title) : (image.alt_en ?? title)} width={1024} height={576} unoptimized priority />
           <span>{isFa ? "رندر مدل سه‌بعدی" : "3D model render"}</span>
-        </motion.div>
+        </motion.div>}
       </section>
 
       <ThreeDStage product={product} model={model} image={image} isFa={isFa} title={title} />
