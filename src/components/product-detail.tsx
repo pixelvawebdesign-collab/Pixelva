@@ -208,10 +208,10 @@ export default function ProductDetail({ product }: { product: Product }) {
       <section className="detail-specs-section">
         <div className="detail-section-title"><span className="detail-kicker">01 / TECHNICAL SHEET</span><h2>{isFa ? "مشخصات فنی و جزئیات" : "Technical specifications"}</h2><p>{isFa ? "اطلاعات ثبت‌شده برای این محصول؛ مقادیر منطقه‌ای ممکن است متفاوت باشند." : "Catalogued product information; regional configurations may differ."}</p></div>
         {specs.length ? <div className="detail-specs-grid">
-          {specs.map(([key, value], index) => <motion.div className="detail-spec-card" key={key} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: Math.min(index * 0.025, 0.2) }}>
+          {specs.map(([key, value]) => <div className="detail-spec-card" key={key}>
             <span>{isFa ? (labels[key] ?? key.replaceAll("_", " ")) : key.replaceAll("_", " ")}</span>
             <strong>{formatValue(value)}</strong>
-          </motion.div>)}
+          </div>)}
         </div> : <p className="detail-no-specs">{isFa ? "مشخصات فنی تکمیلی برای این محصول هنوز ثبت نشده است." : "Additional technical specifications have not been recorded yet."}</p>}
       </section>
 
