@@ -92,7 +92,7 @@ The following listings were found as potential next-step sources. They are leads
 | OnePlus Pad 3 | [CGTrader — OnePlus Pad 3](https://www.cgtrader.com/3d-models/electronics/phone/oneplus-pad-3-storm-blue-and-frosted-silver) | Exact-name listing; paid asset / license check required. |
 | Samsung Galaxy Tab S12 Ultra | [CGTrader — Galaxy Tab S12 Ultra](https://www.cgtrader.com/3d-models/electronics/phone/samsung-galaxy-tab-s12-ultra) | Exact-name listing; verify actual file and runtime embedding rights. |
 | Samsung Galaxy Z Fold8 | [CGTrader — Galaxy Z Fold8](https://www.cgtrader.com/3d-models/electronics/phone/samsung-galaxy-z-fold8-all-colors) | Exact-name listing; verify hinge / unfolded geometry and license. |
-| Samsung Galaxy Buds4 Pro | [CGTrader — Galaxy Buds4 Pro](https://www.cgtrader.com/3d-models/sports/music/samsung-galaxy-buds-4-pro-black) | Exact-name listing reports Samsung reference materials; license/file validation required. |
+| Samsung Galaxy Buds4 Pro | [Sketchfab — Galaxy Buds4 Pro Black](https://sketchfab.com/3d-models/samsung-galaxy-buds4-pro-black-a1badbaa032e45c2989cf83480940368) / [CGTrader listing](https://www.cgtrader.com/3d-models/sports/music/samsung-galaxy-buds-4-pro-black) | Exact-name model; creator says it uses Samsung reference materials and has 4K PBR. Download is linked to ArtStation and the Sketchfab page does not state a commercial licence; obtain written licence terms first. |
 | Google Pixel Buds Pro 2 | [CGTrader — Pixel Buds Pro 2](https://www.cgtrader.com/3d-models/electronics/phone/pixel-buds-pro-2-all-colors) | Exact-name listing; check seller quality and commercial license. |
 | Apple Watch Series 12 | [CGTrader — Apple Watch Series 12](https://www.cgtrader.com/3d-models/electronics/other/apple-watch-series-12-3d-model-pack-for-element-3d-cinema-4d-ae) | Exact-name listing; confirm geometry and license scope. |
 | Apple 20W USB-C Power Adapter | [CGTrader — Apple 20W adapter](https://www.cgtrader.com/3d-models/electronics/phone/apple-20w-usb-c-power-adapter) | Exact-name listing; review regional plug and license. |
@@ -103,6 +103,7 @@ The following listings were found as potential next-step sources. They are leads
 
 ### Leads explicitly rejected for a commercial storefront
 
+- [Sketchfab Galaxy Z Fold8 by zhe_kan](https://sketchfab.com/3d-models/samsung-galaxy-z-fold8-dfbcbd3143e644608c758edaa0289db3) is an exact-name community model, but its CC BY-NC-SA licence is non-commercial; do not use it on the commercial storefront.
 - The located TurboSquid CMF Watch 3 Pro listing was marked “Editorial Uses Only”; do not use it in store advertising or product pages.
 - The located TurboSquid iPad Pro M5 listing was marked “Editorial Uses Only”; do not use it in the storefront.
 - The TurboSquid Buds4 Pro alternative was also identified as Editorial-only; the CGTrader lead above is a separate candidate.
