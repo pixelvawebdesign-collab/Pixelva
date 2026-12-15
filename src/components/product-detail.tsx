@@ -137,12 +137,20 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
 export default function ProductDetail({ product }: { product: Product }) {
   const [language, setLanguage] = useState<"fa" | "en">("fa");
   const isFa = language === "fa";
-  const galleryImages = useMemo(() => product.media
-    .filter((item) => item.media_type === "image" && !/^Sketchfab/i.test(item.source_name ?? "") && (
-      ["approved", "attribution_required"].includes(item.license_status) ||
-      (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
-    ))
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)), [product.media]);
+  const galleryImages = useMemo(() => {
+    const seenUrls = new Set<string>();
+    return product.media
+      .filter((item) => item.media_type === "image" && !/^Sketchfab/i.test(item.source_name ?? "") && (
+        ["approved", "attribution_required"].includes(item.license_status) ||
+        (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
+      ))
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .filter((item) => {
+        if (seenUrls.has(item.media_url)) return false;
+        seenUrls.add(item.media_url);
+        return true;
+      });
+  }, [product.media]);
   const image = useMemo(() => galleryImages[0] ?? product.media.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)), [galleryImages, product.media]);
   const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d" && (item.alt_fa?.includes("منطبق") || item.alt_en?.includes("3D model match") || item.alt_en?.includes("Exact-name"))), [product.media]);
   const specs = Object.entries(product.specifications ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
