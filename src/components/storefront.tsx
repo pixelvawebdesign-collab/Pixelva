@@ -285,7 +285,7 @@ export default function Storefront() {
           <div className="hero-actions"><a className="primary-button" href="#catalog">{t.explore}<span>↗</span></a><Link className="secondary-button" href="/orders">{t.orders}</Link></div>
           <div className="hero-footnote"><span className="footnote-line" />{t.features}</div>
         </div>
-        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene isFa={isFa} /><div className="floating-label label-top"><span className="label-pulse" />PRODUCT MOTION</div><div className="floating-label label-bottom"><span>01</span> / PIXELVA STORE</div><div className="visual-glow" /></div>
+        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene isFa={isFa} /><div className="visual-glow" /></div>
       </section>
 
       <section id="catalog" className="catalog-section">
