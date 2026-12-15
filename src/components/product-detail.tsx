@@ -60,14 +60,15 @@ function formatValue(value: unknown): string {
 }
 
 function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
-  const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
+  const exact = Boolean(model?.alt_fa?.startsWith("مدل سه‌بعدی منطبق با") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
+  const concept = Boolean(model?.alt_en?.toLowerCase().includes("concept model"));
   if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی دقیق و دارای مجوز قابل استفاده ثبت نشده است؛ مدل نامرتبط نمایش داده نمی‌شود." : "No exact, usable 3D model has been verified for this product yet; an unrelated model is not shown."}</div>;
 
   return (
     <section className="detail-model-section" aria-label={isFa ? "نمایش سه‌بعدی محصول" : "Interactive product model"}>
       <div className="detail-model-heading">
         <div><span className="detail-kicker">PIXELVA / 3D LAB</span><h2>{isFa ? "از تمام زوایا کشفش کن" : "Explore from every angle"}</h2></div>
-        <span className={exact ? "model-match exact" : "model-match reference"}>{product.slug === "apple-iphone-18" ? (isFa ? "مدل مفهومی" : "Concept model") : exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
+        <span className={concept ? "model-match concept" : exact ? "model-match exact" : "model-match reference"}>{concept ? (isFa ? "مدل مفهومی؛ نه نسخه نهایی" : "Concept only · not final hardware") : exact ? (isFa ? "مدل منطبق" : "Model match") : (isFa ? "مدل مرجع مشابه" : "Reference model")}</span>
       </div>
       <SketchfabProductViewer modelUrl={model.media_url} previewUrl={image?.media_url} title={title} isFa={isFa} />
       <div className="detail-attribution">
@@ -76,7 +77,7 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
         {model.license_url && <a href={model.license_url} target="_blank" rel="noreferrer">{model.license_url.includes("creativecommons.org") ? "CC BY 4.0" : (isFa ? "شرایط مجوز Sketchfab" : "Sketchfab license")} ↗</a>}
         {model.attribution && <p>{model.attribution}</p>}
       </div>
-      <p className="detail-model-caveat">{product.slug === "apple-iphone-18" ? (isFa ? "این یک طرح مفهومی پیش از عرضه است؛ مدل استاندارد iPhone 18 تا تاریخ ۱۴ دسامبر ۲۰۲۶ هنوز رسماً معرفی نشده و نسخه نهایی می‌تواند متفاوت باشد." : "This is a pre-release concept. The standard iPhone 18 had not been officially announced as of December 14, 2026; final hardware may differ.") : exact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
+      <p className="detail-model-caveat">{concept ? (isFa ? "این یک طرح مفهومی مستقل است و نباید به‌عنوان شکل قطعی محصول نهایی یا فایل رسمی سازنده در نظر گرفته شود." : "This is an independent concept model, not confirmed final hardware or an official manufacturer asset.") : exact ? (isFa ? "مدل سه‌بعدی با نام محصول منطبق است، اما مدل‌سازی جامعه کاربری است و فایل CAD یا اسکن رسمی سازنده نیست." : "The model name matches the product, but it is community-created, not an official manufacturer CAD file or scan.") : (isFa ? "مدل سه‌بعدی بالا صرفاً مرجع بصری نزدیک یا هم‌دسته است؛ تا زمانی که مدل دقیق این SKU پیدا نشود، نباید آن را نسخه دقیق محصول دانست." : "The 3D model above is a close visual or category reference. It should not be treated as an exact SKU model until a matching asset is found.")}</p>
     </section>
   );
 }
@@ -152,7 +153,12 @@ export default function ProductDetail({ product }: { product: Product }) {
       });
   }, [product.media]);
   const image = useMemo(() => galleryImages[0] ?? product.media.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)), [galleryImages, product.media]);
-  const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d" && (item.alt_fa?.includes("منطبق") || item.alt_en?.includes("3D model match") || item.alt_en?.includes("Exact-name"))), [product.media]);
+  const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d" && (
+    item.alt_fa?.startsWith("مدل سه‌بعدی منطبق با") ||
+    item.alt_en?.includes("3D model match") ||
+    item.alt_en?.includes("Exact-name") ||
+    (product.slug === "apple-iphone-18" && item.alt_en?.toLowerCase().includes("concept model"))
+  )), [product.media, product.slug]);
   const specs = Object.entries(product.specifications ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
   const title = isFa ? product.name_fa : product.name_en;
   const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
