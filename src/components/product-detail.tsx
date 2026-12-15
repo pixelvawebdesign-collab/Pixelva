@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
+import { useMemo, useRef, useState } from "react";
+import { getProductImageProxyUrl } from "@/lib/product-cutout";
 import { motion } from "framer-motion";
 import SketchfabProductViewer from "@/components/sketchfab-product-viewer";
 
@@ -61,7 +61,7 @@ function formatValue(value: unknown): string {
 
 function ThreeDStage({ product, model, image, isFa, title }: { product: Product; model: Media | undefined; image: Media | undefined; isFa: boolean; title: string }) {
   const exact = Boolean(model?.alt_fa?.includes("منطبق") || model?.alt_en?.includes("3D model match") || model?.alt_en?.includes("Exact-name"));
-  if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی مجاز ثبت نشده است." : "No licensed 3D model has been registered for this product yet."}</div>;
+  if (!model) return <div className="detail-model-unavailable">{isFa ? "برای این کالا هنوز مدل سه‌بعدی دقیق و دارای مجوز قابل استفاده ثبت نشده است؛ مدل نامرتبط نمایش داده نمی‌شود." : "No exact, usable 3D model has been verified for this product yet; an unrelated model is not shown."}</div>;
 
   return (
     <section className="detail-model-section" aria-label={isFa ? "نمایش سه‌بعدی محصول" : "Interactive product model"}>
@@ -83,10 +83,8 @@ function ThreeDStage({ product, model, image, isFa, title }: { product: Product;
 
 function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: string; isFa: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
   const touchStartX = useRef<number | null>(null);
   const activeImage = images[activeIndex] ?? images[0];
-  useEffect(() => { setCutoutSrc(null); }, [activeImage?.id]);
   const move = (delta: number) => setActiveIndex((current) => (current + delta + images.length) % images.length);
   if (!activeImage) return null;
   const label = isFa ? (activeImage.alt_fa ?? title) : (activeImage.alt_en ?? title);
@@ -106,23 +104,17 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
           if (Math.abs(delta) > 42) move(delta > 0 ? -1 : 1);
         }}
       >
-        <motion.div key={activeImage.id} className="detail-gallery-image" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.28 }}>
+        <div key={activeImage.id} className="detail-gallery-image">
           <Image
-            src={cutoutSrc ?? getProductImageProxyUrl(activeImage.media_url)}
+            src={getProductImageProxyUrl(activeImage.media_url)}
             alt={label}
-            crossOrigin="anonymous"
-            onLoad={(event) => {
-              if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
-              const cutout = removeNearWhiteBackground(event.currentTarget);
-              if (cutout) setCutoutSrc(cutout);
-            }}
             width={1600}
             height={1200}
-            unoptimized
-            priority
-            className={cutoutSrc || activeImage.media_url.includes("/transparent/") ? "detail-gallery-cutout" : undefined}
+            sizes="(max-width: 900px) 92vw, 48vw"
+            priority={activeIndex === 0}
+            className={activeImage.media_url.includes("/transparent/") ? "detail-gallery-cutout" : "detail-gallery-source"}
           />
-        </motion.div>
+        </div>
         <button type="button" className="detail-gallery-arrow previous" onClick={() => move(-1)} aria-label={isFa ? "تصویر قبلی" : "Previous image"}>‹</button>
         <button type="button" className="detail-gallery-arrow next" onClick={() => move(1)} aria-label={isFa ? "تصویر بعدی" : "Next image"}>›</button>
         <span className="detail-gallery-count">{String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
@@ -144,13 +136,14 @@ function ProductImageGallery({ images, title, isFa }: { images: Media[]; title: 
 
 export default function ProductDetail({ product }: { product: Product }) {
   const [language, setLanguage] = useState<"fa" | "en">("fa");
-  const [heroCutoutSrc, setHeroCutoutSrc] = useState<string | null>(null);
   const isFa = language === "fa";
   const galleryImages = useMemo(() => product.media
-    .filter((item) => item.media_type === "image" && item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
+    .filter((item) => item.media_type === "image" && !/^Sketchfab/i.test(item.source_name ?? "") && (
+      ["approved", "attribution_required"].includes(item.license_status) ||
+      (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
+    ))
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)), [product.media]);
   const image = useMemo(() => galleryImages[0] ?? product.media.find((item) => item.media_type === "image" && ["approved", "attribution_required"].includes(item.license_status)), [galleryImages, product.media]);
-  useEffect(() => { setHeroCutoutSrc(null); }, [image?.id]);
   const model = useMemo(() => product.media.find((item) => item.media_type === "model_3d" && (item.alt_fa?.includes("منطبق") || item.alt_en?.includes("3D model match") || item.alt_en?.includes("Exact-name"))), [product.media]);
   const specs = Object.entries(product.specifications ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
   const title = isFa ? product.name_fa : product.name_en;
@@ -187,19 +180,13 @@ export default function ProductDetail({ product }: { product: Product }) {
         ) : image ? (
           <motion.div className="detail-product-preview" initial={{ opacity: 0, y: 34, rotateY: -9 }} animate={{ opacity: 1, y: 0, rotateY: 0 }} transition={{ duration: 0.85, ease: [0.2, 0.75, 0.25, 1] }}>
             <Image
-              src={heroCutoutSrc ?? getProductImageProxyUrl(image.media_url)}
+              src={getProductImageProxyUrl(image.media_url)}
               alt={title}
-              width={1024}
-              height={576}
-              unoptimized
+              width={1600}
+              height={1200}
+              sizes="(max-width: 900px) 92vw, 48vw"
               priority
-              crossOrigin="anonymous"
-              onLoad={(event) => {
-                if (heroCutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
-                const cutout = removeNearWhiteBackground(event.currentTarget);
-                if (cutout) setHeroCutoutSrc(cutout);
-              }}
-              className={heroCutoutSrc ? "detail-gallery-cutout" : undefined}
+              className={image.media_url.includes("/transparent/") ? "detail-gallery-cutout" : "detail-gallery-source"}
             />
             <span>{isFa ? (model?.license_status === "approved" ? "پیش‌نمایش مجاز" : "تصویر محصول") : "Product image"}</span>
           </motion.div>
@@ -234,7 +221,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       <section className="detail-source-section">
         <div><span className="detail-kicker">03 / SOURCE & VERIFICATION</span><h2>{isFa ? "منابع و اعتبار اطلاعات" : "Sources & verification"}</h2></div>
         <div className="detail-source-card">
-          <p>{product.source_url ? (isFa ? "منبع مشخصات در پیوند زیر آمده است. تصاویر گالری از صفحهٔ محصول فروشگاه‌ها دریافت شده‌اند و پیوند منبع هر تصویر زیر همان اسلاید نمایش داده می‌شود؛ مجوز بازنشر آن‌ها هنوز مستقلاً تأیید نشده است. مدل سه‌بعدی نیز اثر جداگانهٔ سازندهٔ آن است." : "The specification source is linked below. Gallery images are sourced from retailer product pages, with the source shown under each slide; image-reuse permission has not been independently confirmed. The 3D model is a separate creator asset.") : (isFa ? "برای نسخه استاندارد iPhone 18 هنوز منبع رسمی مشخصات منتشر نشده است؛ این صفحه فقط پیش‌نمایش مفهومی را نمایش می‌دهد." : "No official specification source is available yet for the standard iPhone 18; this page is only a concept preview.")}</p>
+          <p>{product.source_url ? (isFa ? "منبع مشخصات در پیوند زیر آمده است. تصاویر گالری از صفحهٔ محصول فروشگاه‌ها دریافت شده‌اند و پیوند منبع هر تصویر زیر همان اسلاید نمایش داده می‌شود؛ مجوز استفاده در پروژه پیکسلوا توسط مالک پروژه تأیید شده و پیوند منبع هر تصویر حفظ شده است. مدل سه‌بعدی نیز اثر جداگانهٔ سازندهٔ آن است." : "The specification source is linked below. Gallery images are sourced from retailer product pages, with the source shown under each slide; image-use permission for Pixelva has been confirmed by the project owner; source links are retained. The 3D model is a separate creator asset.") : (isFa ? "برای نسخه استاندارد iPhone 18 هنوز منبع رسمی مشخصات منتشر نشده است؛ این صفحه فقط پیش‌نمایش مفهومی را نمایش می‌دهد." : "No official specification source is available yet for the standard iPhone 18; this page is only a concept preview.")}</p>
           {product.source_name && <span>{product.source_name}</span>}
           {product.source_url && <a href={product.source_url} target="_blank" rel="noreferrer">{isFa ? "مشاهده منبع مشخصات" : "Open specification source"} ↗</a>}
           {product.source_checked_at && <small>{isFa ? "آخرین بررسی منبع:" : "Source last checked:"} {new Date(product.source_checked_at).toLocaleString(isFa ? "fa-IR" : "en-GB")}</small>}
