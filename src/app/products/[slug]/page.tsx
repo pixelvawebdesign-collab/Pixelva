@@ -13,7 +13,7 @@ type ProductRecord = {
   media: { id: string; media_type: string; media_url: string; alt_fa: string | null; alt_en: string | null; license_status: string; attribution: string | null; source_name: string | null; source_url: string | null; license_url: string | null; sort_order: number }[];
 };
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,7 +24,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       slug: `eq.${slug}`,
       publication_status: "eq.published",
       limit: "1",
-    }, { revalidate: 0 });
+    }, { revalidate: 60 });
   } catch {
     notFound();
   }
