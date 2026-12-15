@@ -4,9 +4,9 @@ import { Canvas } from "@react-three/fiber";
 import { Float, OrbitControls, RoundedBox, Sparkles, Stars } from "@react-three/drei";
 import { useEffect, useState } from "react";
 
-function OrbitalCore() {
+function OrbitalCore({ reducedMotion }: { reducedMotion: boolean }) {
   return (
-    <Float speed={0.65} rotationIntensity={0.12} floatIntensity={0.16}>
+    <Float speed={0.65} rotationIntensity={reducedMotion ? 0 : 0.12} floatIntensity={reducedMotion ? 0 : 0.16}>
       <group>
         <mesh>
           <icosahedronGeometry args={[0.78, 1]} />
@@ -45,10 +45,10 @@ function OrbitalCore() {
   );
 }
 
-function OrbitingComponents() {
+function OrbitingComponents({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group>
-      <Float speed={0.8} rotationIntensity={0.18} floatIntensity={0.1}>
+      <Float speed={0.8} rotationIntensity={reducedMotion ? 0 : 0.18} floatIntensity={reducedMotion ? 0 : 0.1}>
         <group position={[1.78, 0.82, 0.18]} rotation={[0.2, 0.42, 0.55]}>
           <RoundedBox args={[0.52, 0.42, 0.11]} radius={0.08} smoothness={5}>
             <meshPhysicalMaterial color="#c5c2d7" metalness={0.82} roughness={0.25} clearcoat={0.7} />
@@ -65,7 +65,7 @@ function OrbitingComponents() {
           ))}
         </group>
       </Float>
-      <Float speed={0.55} rotationIntensity={0.22} floatIntensity={0.14}>
+      <Float speed={0.55} rotationIntensity={reducedMotion ? 0 : 0.22} floatIntensity={reducedMotion ? 0 : 0.14}>
         <group position={[-1.88, -0.48, 0.1]} rotation={[0.35, -0.4, -0.7]}>
           <mesh>
             <octahedronGeometry args={[0.32, 0]} />
@@ -77,7 +77,7 @@ function OrbitingComponents() {
           </mesh>
         </group>
       </Float>
-      <Float speed={0.7} rotationIntensity={0.12} floatIntensity={0.12}>
+      <Float speed={0.7} rotationIntensity={reducedMotion ? 0 : 0.12} floatIntensity={reducedMotion ? 0 : 0.12}>
         <group position={[0.32, -1.62, 0.48]} rotation={[0.24, 0.3, 0.4]}>
           <RoundedBox args={[0.55, 0.24, 0.18]} radius={0.06} smoothness={4}>
             <meshStandardMaterial color="#a29abf" metalness={0.75} roughness={0.24} />
@@ -101,8 +101,8 @@ function Scene({ reducedMotion }: { reducedMotion: boolean }) {
       <pointLight position={[2, -2, -2]} intensity={4} color="#4fc9c3" distance={6} />
       <Stars radius={8} depth={4} count={110} factor={1.35} saturation={0.35} fade speed={reducedMotion ? 0 : 0.18} />
       <Sparkles count={22} scale={4.6} size={1.8} speed={reducedMotion ? 0 : 0.12} opacity={0.48} color="#bdb2ff" />
-      <OrbitalCore />
-      <OrbitingComponents />
+      <OrbitalCore reducedMotion={reducedMotion} />
+      <OrbitingComponents reducedMotion={reducedMotion} />
       <OrbitControls
         makeDefault
         enableDamping
