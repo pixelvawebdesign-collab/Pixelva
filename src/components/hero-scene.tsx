@@ -1,107 +1,151 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
-import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
+import { Canvas } from "@react-three/fiber";
+import { Float, OrbitControls, RoundedBox, Sparkles, Stars } from "@react-three/drei";
+import { useEffect, useState } from "react";
 
-type ShowcaseMedia = {
-  media_type: string;
-  media_url: string;
-  alt_fa: string | null;
-  alt_en: string | null;
-  license_status: string;
-  source_name?: string | null;
-  source_url?: string | null;
-  sort_order?: number;
-};
-
-type ShowcaseProduct = {
-  id: string;
-  slug: string;
-  name_fa: string;
-  name_en: string;
-  brand?: { name_fa: string; name_en: string } | null;
-  category?: { slug: string; name_fa: string; name_en: string } | null;
-  media?: ShowcaseMedia[];
-};
-
-const cardClasses = ["hero-model-phone", "hero-model-samsung", "hero-model-nothing"];
-
-function HeroProductCard({ product, index, isFa }: { product: ShowcaseProduct; index: number; isFa: boolean }) {
-  const cardRef = useRef<HTMLElement>(null);
-  const reducedMotion = useReducedMotion();
-  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
-  const { scrollYProgress } = useScroll({ target: cardRef, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [21.6, -40.8, 21.6]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [1, 1, 1] : [1.032, 1.416, 1.032]);
-  const z = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [0, 86.4, 0]);
-  const image = product.media?.filter((item) => item.media_type === "image" && (
-    item.license_status === "approved" ||
-    (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
-  ) && !item.source_name?.startsWith("Sketchfab")).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
-  if (!image) return null;
-
-  const name = isFa ? product.name_fa : product.name_en;
-  const brand = isFa ? product.brand?.name_fa : product.brand?.name_en;
-  const category = isFa ? product.category?.name_fa : product.category?.name_en;
-
+function OrbitalCore({ reducedMotion }: { reducedMotion: boolean }) {
   return (
-    <motion.article
-      ref={cardRef}
-      className={"hero-model-card " + cardClasses[index % cardClasses.length]}
-      initial={{ opacity: 0 }}
-      animate={reducedMotion
-        ? { opacity: 1 }
-        : { opacity: [0.96, 1, 0.96], rotateZ: index === 1 ? [4, 0, 4] : [-3, 1, -3], rotateY: index === 1 ? [8, -3, 8] : [-7, 3, -7] }}
-      transition={reducedMotion ? { duration: 0.01 } : { duration: 7 + index * 1.4, repeat: Infinity, ease: "easeInOut", delay: index * 0.45 }}
-      style={{ y, scale, z, transformStyle: "preserve-3d" }}
-    >
-      <div className="hero-model-image">
-        <Image
-          src={cutoutSrc ?? getProductImageProxyUrl(image.media_url)}
-          alt={name}
-          crossOrigin="anonymous"
-          onLoad={(event) => {
-            if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
-            const cutout = removeNearWhiteBackground(event.currentTarget);
-            if (cutout) setCutoutSrc(cutout);
-          }}
-          width={1000}
-          height={780}
-          unoptimized
-          priority={index === 0}
-        />
-      </div>
-      <div className="hero-model-label">
-        <strong>{name}</strong>
-        <span>{[brand, category].filter(Boolean).join(" / ")}</span>
-      </div>
-    </motion.article>
+    <Float speed={0.65} rotationIntensity={reducedMotion ? 0 : 0.12} floatIntensity={reducedMotion ? 0 : 0.16}>
+      <group>
+        <mesh>
+          <icosahedronGeometry args={[0.78, 1]} />
+          <meshPhysicalMaterial
+            color="#8f80e8"
+            metalness={0.74}
+            roughness={0.2}
+            clearcoat={1}
+            clearcoatRoughness={0.14}
+            emissive="#352a70"
+            emissiveIntensity={0.18}
+          />
+        </mesh>
+        <mesh scale={1.04}>
+          <icosahedronGeometry args={[0.78, 1]} />
+          <meshBasicMaterial color="#a99bff" wireframe transparent opacity={0.2} />
+        </mesh>
+        <mesh rotation={[0.62, 0.18, 0.28]}>
+          <torusGeometry args={[1.18, 0.024, 10, 112]} />
+          <meshStandardMaterial color="#9b8cff" metalness={0.7} roughness={0.22} emissive="#6958c2" emissiveIntensity={0.18} />
+        </mesh>
+        <mesh rotation={[1.18, 0.72, -0.5]}>
+          <torusGeometry args={[1.43, 0.012, 8, 112]} />
+          <meshStandardMaterial color="#64d6cf" metalness={0.55} roughness={0.28} emissive="#2aa9a5" emissiveIntensity={0.12} />
+        </mesh>
+        <mesh rotation={[0.1, 0.8, 1.08]}>
+          <torusGeometry args={[1.65, 0.009, 8, 112]} />
+          <meshStandardMaterial color="#d3cbff" metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.02, 0.02, 0]}>
+          <sphereGeometry args={[0.3, 32, 32]} />
+          <meshBasicMaterial color="#d9d4ff" transparent opacity={0.16} />
+        </mesh>
+      </group>
+    </Float>
   );
 }
 
-export default function HeroScene({ products, isFa }: { products: ShowcaseProduct[]; isFa: boolean }) {
-  const imageProducts = products.filter((product) =>
-    product.media?.some((item) => item.media_type === "image" && (
-      item.license_status === "approved" ||
-      (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
-    ) && !item.source_name?.startsWith("Sketchfab")),
+function OrbitingComponents({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <group>
+      <Float speed={0.8} rotationIntensity={reducedMotion ? 0 : 0.18} floatIntensity={reducedMotion ? 0 : 0.1}>
+        <group position={[1.78, 0.82, 0.18]} rotation={[0.2, 0.42, 0.55]}>
+          <RoundedBox args={[0.52, 0.42, 0.11]} radius={0.08} smoothness={5}>
+            <meshPhysicalMaterial color="#c5c2d7" metalness={0.82} roughness={0.25} clearcoat={0.7} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.062]}>
+            <boxGeometry args={[0.19, 0.14, 0.012]} />
+            <meshBasicMaterial color="#3a315e" />
+          </mesh>
+          {[-0.17, 0.17].map((x) => (
+            <mesh key={x} position={[x, 0.255, 0]}>
+              <boxGeometry args={[0.035, 0.12, 0.03]} />
+              <meshStandardMaterial color="#7f75aa" metalness={0.7} />
+            </mesh>
+          ))}
+        </group>
+      </Float>
+      <Float speed={0.55} rotationIntensity={reducedMotion ? 0 : 0.22} floatIntensity={reducedMotion ? 0 : 0.14}>
+        <group position={[-1.88, -0.48, 0.1]} rotation={[0.35, -0.4, -0.7]}>
+          <mesh>
+            <octahedronGeometry args={[0.32, 0]} />
+            <meshPhysicalMaterial color="#6ed4ce" metalness={0.55} roughness={0.2} clearcoat={1} emissive="#237e7c" emissiveIntensity={0.2} />
+          </mesh>
+          <mesh scale={1.24}>
+            <octahedronGeometry args={[0.32, 0]} />
+            <meshBasicMaterial color="#9cebe5" wireframe transparent opacity={0.42} />
+          </mesh>
+        </group>
+      </Float>
+      <Float speed={0.7} rotationIntensity={reducedMotion ? 0 : 0.12} floatIntensity={reducedMotion ? 0 : 0.12}>
+        <group position={[0.32, -1.62, 0.48]} rotation={[0.24, 0.3, 0.4]}>
+          <RoundedBox args={[0.55, 0.24, 0.18]} radius={0.06} smoothness={4}>
+            <meshStandardMaterial color="#a29abf" metalness={0.75} roughness={0.24} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.095]}>
+            <boxGeometry args={[0.28, 0.04, 0.012]} />
+            <meshBasicMaterial color="#55cfc6" />
+          </mesh>
+        </group>
+      </Float>
+    </group>
   );
-  const phones = imageProducts.filter((product) =>
-    /smartphones|phone|mobile|موبایل|گوشی/i.test(
-      [product.category?.slug, product.category?.name_fa, product.category?.name_en, product.slug].filter(Boolean).join(" "),
-    ),
+}
+
+function Scene({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <>
+      <ambientLight intensity={0.72} />
+      <directionalLight position={[4, 5, 6]} intensity={1.8} />
+      <pointLight position={[-3, 1.5, 2]} intensity={6} color="#8c75e8" distance={7} />
+      <pointLight position={[2, -2, -2]} intensity={4} color="#4fc9c3" distance={6} />
+      <Stars radius={8} depth={4} count={110} factor={1.35} saturation={0.35} fade speed={reducedMotion ? 0 : 0.18} />
+      <Sparkles count={22} scale={4.6} size={1.8} speed={reducedMotion ? 0 : 0.12} opacity={0.48} color="#bdb2ff" />
+      <OrbitalCore reducedMotion={reducedMotion} />
+      <OrbitingComponents reducedMotion={reducedMotion} />
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.075}
+        enablePan={false}
+        enableZoom={false}
+        autoRotate={!reducedMotion}
+        autoRotateSpeed={0.34}
+        minPolarAngle={Math.PI * 0.28}
+        maxPolarAngle={Math.PI * 0.72}
+        rotateSpeed={0.7}
+      />
+    </>
   );
-  const featured = (phones.length ? phones : imageProducts).slice(0, 3);
+}
+
+export default function HeroScene({ isFa = true }: { isFa?: boolean }) {
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   return (
-    <div className="hero-scene hero-real-model-scene" aria-label={isFa ? "نمایش محصولات منتخب موبایل" : "Featured smartphone products"}>
-      <div className="hero-model-halo halo-one" /><div className="hero-model-halo halo-two" />
-      {featured.map((product, index) => (
-        <HeroProductCard key={product.id} product={product} index={index} isFa={isFa} />
-      ))}
-      <span className="hero-model-note">{isFa ? "تصاویر محصولات منتخب · حرکت وابسته به اسکرول" : "FEATURED PRODUCT IMAGERY · SCROLL MOTION"}</span>
+    <div className="hero-3d-scene" aria-label={isFa ? "صحنه سه‌بعدی مفهومی فناوری؛ برای چرخاندن بکشید" : "Interactive conceptual technology scene; drag to rotate"}>
+      <div className="hero-3d-canvas" aria-hidden="true">
+        <Canvas
+          camera={{ position: [0, 0, 5.5], fov: 38 }}
+          dpr={[1, 1.25]}
+          gl={{ alpha: true, antialias: false, powerPreference: "low-power", stencil: false }}
+        >
+          <Scene reducedMotion={reducedMotion} />
+        </Canvas>
+      </div>
+      <div className="hero-3d-caption">
+        <span className="hero-3d-caption-dot" />
+        <span>{isFa ? "هسته فناوری شناور" : "FLOATING TECHNOLOGY CORE"}</span>
+      </div>
+      <p className="hero-3d-hint">{isFa ? "برای چرخاندن صحنه، لمس کن و بکش" : "Touch and drag to rotate"}</p>
     </div>
   );
 }

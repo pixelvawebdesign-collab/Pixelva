@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { getProductImageProxyUrl, removeNearWhiteBackground } from "@/lib/product-cutout";
+import { motion } from "framer-motion";
+import { getProductImageProxyUrl } from "@/lib/product-cutout";
 
 const HeroScene = dynamic(() => import("@/components/hero-scene"), {
   ssr: false,
@@ -89,49 +89,24 @@ function formatDate(value: string, language: "fa" | "en") {
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(language === "fa" ? "fa-IR" : "en-GB", { dateStyle: "medium" }).format(date);
 }
 
-const MotionImage = motion.create(Image);
-
 function ProductArtwork({ src, alt, priority = false, retailerPhoto = false }: { src: string; alt: string; priority?: boolean; retailerPhoto?: boolean }) {
-  const targetRef = useRef<HTMLDivElement>(null);
-  const [cutoutSrc, setCutoutSrc] = useState<string | null>(null);
-  const { scrollYProgress } = useScroll({ target: targetRef, offset: ["start end", "end start"] });
-  // Keep the frame still. Coolblue transparent PNG/AVIF assets let only the device silhouette move.
-  const y = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [9.6, 0, -84, 0, 9.6]);
-  const scale = useTransform(scrollYProgress, [0, 0.15, 0.5, 0.85, 1], [1.224, 1.368, 1.896, 1.368, 1.224]);
-  const transparentRetailerPhoto = Boolean(cutoutSrc) || (retailerPhoto && src.includes("/transparent/"));
   const proxiedSrc = getProductImageProxyUrl(src);
+  const hasNativeAlpha = src.includes("/transparent/");
 
   return (
-    <div ref={targetRef} className="product-artwork-track">
-      <MotionImage
-        src={cutoutSrc ?? proxiedSrc}
+    <div className="product-artwork-track">
+      <Image
+        src={proxiedSrc}
         alt={alt}
-        crossOrigin="anonymous"
-        onLoad={(event) => {
-          if (cutoutSrc || event.currentTarget.currentSrc.startsWith("data:")) return;
-          const cutout = removeNearWhiteBackground(event.currentTarget);
-          if (cutout) setCutoutSrc(cutout);
-        }}
         width={1200}
         height={900}
-        unoptimized
+        sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
         priority={priority}
-        className={transparentRetailerPhoto ? "product-artwork product-artwork-retailer product-artwork-transparent" : retailerPhoto ? "product-artwork product-artwork-retailer" : "product-artwork product-artwork-luminance-cutout"}
-        style={{
-          y,
-          scale,
-          ...(retailerPhoto || cutoutSrc ? {} : {
-            maskImage: `url("${proxiedSrc}")`,
-            WebkitMaskImage: `url("${proxiedSrc}")`,
-            maskMode: "luminance",
-            maskSize: "contain",
-            maskPosition: "center",
-            maskRepeat: "no-repeat",
-            WebkitMaskSize: "contain",
-            WebkitMaskPosition: "center",
-            WebkitMaskRepeat: "no-repeat",
-          }),
-        }}
+        className={hasNativeAlpha
+          ? "product-artwork product-artwork-transparent"
+          : retailerPhoto
+            ? "product-artwork product-artwork-retailer"
+            : "product-artwork"}
       />
     </div>
   );
@@ -310,7 +285,7 @@ export default function Storefront() {
           <div className="hero-actions"><a className="primary-button" href="#catalog">{t.explore}<span>↗</span></a><Link className="secondary-button" href="/orders">{t.orders}</Link></div>
           <div className="hero-footnote"><span className="footnote-line" />{t.features}</div>
         </div>
-        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene products={products} isFa={isFa} /><div className="floating-label label-top"><span className="label-pulse" />PRODUCT MOTION</div><div className="floating-label label-bottom"><span>01</span> / PIXELVA STORE</div><div className="visual-glow" /></div>
+        <div className="hero-visual"><div className="visual-orbit orbit-a" /><div className="visual-orbit orbit-b" /><HeroScene isFa={isFa} /><div className="visual-glow" /></div>
       </section>
 
       <section id="catalog" className="catalog-section">
@@ -342,17 +317,14 @@ export default function Storefront() {
                   {group.products.map((product, index) => {
                     const offer = getOffer(product.id);
                     const media = product.media
-                      ?.filter((item) => item.media_type === "image" && (
+                      ?.filter((item) => item.media_type === "image" && !/^Sketchfab/i.test(item.source_name ?? "") && (
                         ["approved", "attribution_required"].includes(item.license_status) ||
                         (item.license_status === "pending" && /^(Retailer|Manufacturer) gallery:/.test(item.source_name ?? "") && Boolean(item.source_url))
                       ))
                       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
                     const isDemo = offer?.source?.market === "DEMO";
                     const selected = compareIds.includes(product.id);
-                    return <motion.article className="product-card" key={product.id}
-                      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-                      viewport={{ once: true, amount: 0.12 }}
-                      transition={{ duration: 0.42, delay: Math.min(index * .025, .14) }}>
+                    return <article className="product-card" key={product.id}>
                       <div className={/^(Retailer|Manufacturer) gallery:/.test(media?.source_name ?? "") ? "product-visual product-visual-retailer" : "product-visual"}>
                         {media ? (
                           <ProductArtwork
@@ -376,7 +348,7 @@ export default function Storefront() {
                       <div className="product-price-row">{offer ? <strong>{money(Number(offer.price), offer.currency, language)}</strong> : <strong className="muted-price">{t.noPrice}</strong>}<span>{offer ? (offer.availability === "in_stock" ? t.available : offer.availability) : "—"}</span></div>
                       {offer && <div className="price-source-line">{t.source}: {offer.source?.name ?? "—"} · {t.updated}: {formatDate(offer.observed_at, language)}</div>}
                       <div className="product-actions"><button className="add-button" disabled={!offer} onClick={() => addToCart(product)}>{t.add}<span>＋</span></button><button className={selected ? "compare-button selected" : "compare-button"} onClick={() => toggleCompare(product.id)} disabled={!selected && compareIds.length >= 3}>{selected ? t.comparing : t.compare}</button></div>
-                    </motion.article>;
+                    </article>;
                   })}
                 </div>
               </section>

@@ -1357,3 +1357,140 @@ button { font: inherit; }
   max-width: none;
   max-height: none;
 }
+
+
+/* Stage 6: abstract interactive hero and lower-cost product rendering. */
+.hero-3d-scene {
+  position: absolute;
+  inset: 2% 2% 4%;
+  z-index: 1;
+  width: 96%;
+  height: 94%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(185,169,255,.09);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(119,96,214,.14), transparent 62%),
+    radial-gradient(ellipse at 68% 28%, rgba(50,173,170,.08), transparent 48%),
+    linear-gradient(145deg, rgba(255,255,255,.025), rgba(7,8,15,.08));
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.hero-3d-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-3d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: pan-y;
+}
+.hero-3d-caption {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 18px;
+  top: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgba(194,180,255,.18);
+  border-radius: 999px;
+  background: rgba(8,9,17,.6);
+  color: rgba(225,219,255,.8);
+  font: 9px "DM Sans",sans-serif;
+  letter-spacing: .13em;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+.hero-3d-caption-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #75ddd0;
+  box-shadow: 0 0 14px rgba(117,221,208,.72);
+}
+.hero-3d-hint {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 17px;
+  bottom: 14px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(194,180,255,.12);
+  border-radius: 8px;
+  background: rgba(8,9,17,.52);
+  color: rgba(213,205,242,.6);
+  font: 9px "Vazirmatn",sans-serif;
+  pointer-events: none;
+}
+.hero-visual > .hero-3d-scene { position: absolute; }
+@media (max-width: 760px) {
+  .hero-visual { min-height: 310px; height: min(390px, 88vw); }
+  .hero-3d-scene { inset: 1% 0 3%; width: 100%; height: 96%; border-radius: 22px; }
+  .hero-3d-caption { inset-inline-start: 10px; top: 10px; font-size: 8px; }
+  .hero-3d-hint { inset-inline-end: 9px; bottom: 8px; font-size: 8px; }
+}
+
+/* Real alpha assets remain separable; white-background photos stay on a neutral stage. */
+.product-artwork-track { contain: layout paint; }
+.product-visual .product-artwork {
+  width: 76% !important;
+  height: 76% !important;
+  max-width: 76%;
+  max-height: 76%;
+  object-fit: contain;
+  object-position: center;
+  padding: 0;
+  mix-blend-mode: normal;
+  transform: translateZ(0);
+  filter: drop-shadow(0 24px 24px rgba(0,0,0,.4));
+}
+.product-visual .product-artwork-transparent {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 26px 26px rgba(0,0,0,.38));
+}
+.product-visual .product-artwork-retailer:not(.product-artwork-transparent) {
+  mix-blend-mode: multiply;
+  filter: brightness(1.12) contrast(1.06) saturate(1.04) drop-shadow(0 20px 20px rgba(0,0,0,.2));
+}
+.product-visual:not(.product-visual-retailer) .product-artwork:not(.product-artwork-transparent) {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 24px 22px rgba(0,0,0,.38));
+}
+.detail-gallery-image img.detail-gallery-cutout {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 28px 26px rgba(0,0,0,.32));
+}
+.detail-gallery-image img.detail-gallery-source {
+  mix-blend-mode: multiply;
+  filter: brightness(1.08) contrast(1.04) drop-shadow(0 22px 22px rgba(0,0,0,.24));
+}
+.detail-gallery-image img {
+  will-change: auto;
+}
+.product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+.product-card:hover {
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.product-visual .product-artwork {
+  transition: transform .24s ease, filter .24s ease;
+}
+.product-card:hover .product-artwork {
+  transform: translateY(-4px) scale(1.025);
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card:hover,
+  .product-visual .product-artwork,
+  .product-card:hover .product-artwork {
+    transition: none !important;
+    transform: none !important;
+  }
+}
