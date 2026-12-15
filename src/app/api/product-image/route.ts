@@ -5,10 +5,14 @@ export const dynamic = "force-dynamic";
 
 const allowedImageHosts = new Set([
   "cdn.shopify.com",
+  "checkout.nothing.tech",
   "cms-images.mmst.eu",
   "content2.rozetka.com.ua",
   "i02.appmifile.com",
   "image.coolblue.de",
+  "image01.oneplus.net",
+  "image01-eu.oneplus.net",
+  "image01-in.oneplus.net",
   "images.samsung.com",
   "med.csmobiles.com",
   "media.sketchfab.com",
